@@ -56,7 +56,7 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--sel)}
 <button id="nw">Novo jogo</button><button id="un">Desfazer</button><button id="fl">Girar</button><button id="ab">Aprender</button><button id="az">Analisar partida</button>
 </div>
 <div id="extras"><button id="onlineOpen">Jogar com amigo</button><button id="engineToggle">Motor: Stockfish</button><button id="saveGame">Exportar lances</button><p id="engineStatus">Stockfish será carregado ao jogar; motor local disponível como reserva.</p></div>
-<div id="onlinePanel" hidden><strong>Sala privada</strong><p id="onlineStatus">Crie uma sala ou entre com um código.</p><input id="roomCode" placeholder="Código da sala" maxlength="24"><label id="timeLabel">Tempo por jogador <select id="roomTime"><option value="0">Sem relógio</option><option value="3">3 min · Blitz</option><option value="5">5 min · Blitz</option><option value="10" selected>10 min · Rápida</option><option value="15">15 min · Rápida</option></select></label><button id="createRoom">Criar sala</button><button id="joinRoom">Entrar</button><button id="copyRoom">Copiar convite</button><button id="leaveRoom">Sair</button><div id="onlineActions" hidden><button id="resignRoom">Desistir</button><button id="rematchRoom">Novo jogo na sala</button><p id="gameResult"></p></div></div><div id="ln"><div id="courseNav"><button id="courseBack">Voltar ao jogo</button><button id="practice" aria-pressed="false">Treinar táticas</button></div><h2>Academia de Xadrez</h2><button id="guidedToggle" type="button">Aula guiada · Mate do corredor</button><section id="guidedLesson" hidden><h3 id="guidedTitle"></h3><p id="guidedPrompt"></p><p id="guidedFeedback" aria-live="polite"></p><div class="r"><button id="guidedHint" type="button">Pedir dica</button><button id="guidedNext" type="button" disabled>Próxima etapa</button></div></section><div id="standardLessons"><p id="courseStats"></p><progress id="courseProgress" value="0" max="1"></progress><h2 id="lessonTitle"></h2><p id="lessonIntro"></p><details id="lessonTheory" hidden><summary>Entenda a posição</summary><p id="theoryText"></p></details><fieldset style="min-width:0;margin:12px 0" id="lessonCheck" hidden><legend>Teste de compreensão</legend><p id="checkQuestion"></p><div id="checkOptions"></div><p id="checkFeedback" aria-live="polite"></p></fieldset><select id="ls" aria-label="Lição"></select><select id="us" aria-label="Lado"><option value="x">Eu faço todos os lances</option><option value="w">Eu jogo de brancas</option><option value="b">Eu jogo de pretas</option></select><p id="lessonFeedback" aria-live="polite"></p><p id="tx" aria-live="polite"></p><p id="dt"></p><div class="r"><button id="pv">◀ Anterior</button><span id="pg"></span><button id="nx">Mostrar lance ▶</button><button id="hn">Dica</button><button id="rs">Reiniciar</button><button id="finishLesson">Concluir / próxima</button><button id="lb">Voltar ao jogo</button></div></div></div>
+<div id="onlinePanel" hidden><strong>Sala privada</strong><p id="onlineStatus">Crie uma sala ou entre com um código.</p><input id="roomCode" placeholder="Código da sala" maxlength="24"><label id="timeLabel">Tempo por jogador <select id="roomTime"><option value="0">Sem relógio</option><option value="3">3 min · Blitz</option><option value="5">5 min · Blitz</option><option value="10" selected>10 min · Rápida</option><option value="15">15 min · Rápida</option></select></label><button id="createRoom">Criar sala</button><button id="joinRoom">Entrar</button><button id="copyRoom">Copiar convite</button><button id="leaveRoom">Sair</button><div id="onlineActions" hidden><button id="resignRoom">Desistir</button><button id="rematchRoom">Novo jogo na sala</button><p id="gameResult"></p></div></div><div id="ln"><div id="courseNav"><button id="courseBack">Voltar ao jogo</button><button id="practice" aria-pressed="false">Treinar táticas</button></div><h2>Academia de Xadrez</h2><label for="academyTrack">Trilha de aprendizado</label><select id="academyTrack"></select><button id="guidedToggle" type="button">Iniciar aula guiada</button><button id="openingToggle" type="button">Explorar aberturas</button><section id="openingLesson" hidden><h3 id="openingTitle"></h3><p id="openingPlan"></p><div id="openingChoices" class="r"></div><div class="r"><button id="openingBack">Voltar um lance</button><button id="openingReset">Posição inicial</button></div></section><section id="guidedLesson" hidden><h3 id="guidedTitle"></h3><p id="guidedPrompt"></p><p id="guidedFeedback" aria-live="polite"></p><p id="coachFeedback" aria-live="polite"></p><div class="r"><button id="guidedHint" type="button">Pedir dica</button><button id="coach" type="button">Analisar com Stockfish</button><button id="guidedNext" type="button" disabled>Próxima etapa</button></div></section><div id="standardLessons"><p id="courseStats"></p><progress id="courseProgress" value="0" max="1"></progress><h2 id="lessonTitle"></h2><p id="lessonIntro"></p><details id="lessonTheory" hidden><summary>Entenda a posição</summary><p id="theoryText"></p></details><fieldset style="min-width:0;margin:12px 0" id="lessonCheck" hidden><legend>Teste de compreensão</legend><p id="checkQuestion"></p><div id="checkOptions"></div><p id="checkFeedback" aria-live="polite"></p></fieldset><select id="ls" aria-label="Lição"></select><select id="us" aria-label="Lado"><option value="x">Eu faço todos os lances</option><option value="w">Eu jogo de brancas</option><option value="b">Eu jogo de pretas</option></select><p id="lessonFeedback" aria-live="polite"></p><p id="tx" aria-live="polite"></p><p id="dt"></p><div class="r"><button id="pv">◀ Anterior</button><span id="pg"></span><button id="nx">Mostrar lance ▶</button><button id="hn">Dica</button><button id="rs">Reiniciar</button><button id="finishLesson">Concluir / próxima</button><button id="lb">Voltar ao jogo</button></div></div></div>
 <div id="an"><p id="as"></p><div id="al"></div><p id="at"></p><div id="reviewEval" hidden><meter id="reviewBalance" min="-5" max="5" value="0" aria-label="Vantagem das brancas em peões"></meter> <span id="reviewScore"></span><canvas id="reviewGraph" width="360" height="84" style="display:block;width:100%;height:84px" role="img" aria-label="Evolução da vantagem ao longo da partida"></canvas></div><button id="showBest" type="button" hidden>Ver melhor lance</button><div class="r"><button id="ap1">◀</button><span id="ag"></span><button id="aq1">▶</button><button id="bk2">Voltar à partida</button></div></div>
 </div></div><div id="pr"><div></div></div>
 <script>
@@ -245,8 +245,8 @@ function step(n,solvedMove=null){const x=LS;n=Math.max(0,Math.min(n,x[3].length)
 $("dt").textContent=tacticsMode?"":DET[x[0]]||"";$("pg").textContent=n+"/"+x[3].length;$("pv").disabled=!n;$("nx").disabled=n>=x[3].length;
 const L=x[3].length,us=$("us").value,wait=n<L&&us!="x"&&S.t!=us;
 $("st").textContent=!L?"Toque numa peça e mova: eu explico cada lance.":n>=L?"Lição concluída! Toque em Reiniciar para repetir.":wait?"Vez do adversário…":"Sua vez ("+(S.t=="w"?"brancas":"pretas")+"): faça o lance da lição ou toque em Dica.";
-courseUI();$("lessonFeedback").textContent=n===L&&L?"Muito bem! Conclua a lição para registrar seu progresso.":"";if(wait)setTimeout(()=>{if(!guidedActive&&LS===x&&LN===n)step(n+1)},900)}
-let savedGame=null;function lrn(on){if(on){savedGame={S,H,last,flip};window.onlineLeave?.();$("onlinePanel").hidden=true;$("extras").hidden=true;}else{guidedActive=false;showGuidedPanel(false);setTacticsMode(false);checkLesson=null;$("extras").hidden=false;}$("ln").style.display=on?"block":"none";$("ct").style.display=on?"none":"flex";if(on){tok++;flip=false;LS=LL[$("ls").value];step(0)}else{LS=null;tok++;if(savedGame){({S,H,last,flip}=savedGame);savedGame=null;sel=-1;tg=[];hint=null;draw();maybeAI()}else reset()}}
+courseUI();$("lessonFeedback").textContent=n===L&&L?"Muito bem! Conclua a lição para registrar seu progresso.":"";if(wait)setTimeout(()=>{if(!guidedActive&&!openingActive&&LS===x&&LN===n)step(n+1)},900)}
+let savedGame=null;function lrn(on){if(on){savedGame={S,H,last,flip};window.onlineLeave?.();$("onlinePanel").hidden=true;$("extras").hidden=true;}else{guidedActive=false;openingActive=false;stopCoach();showGuidedPanel(false);setTacticsMode(false);checkLesson=null;$("extras").hidden=false;}$("ln").style.display=on?"block":"none";$("ct").style.display=on?"none":"flex";if(on){tok++;flip=false;LS=LL[$("ls").value];step(0)}else{LS=null;tok++;if(savedGame){({S,H,last,flip}=savedGame);savedGame=null;sel=-1;tg=[];hint=null;draw();maybeAI()}else reset()}}
 $("ls").onchange=()=>{LS=LL[$("ls").value];step(0)};$("pv").onclick=()=>step(Math.max(0,LN-($("us").value=="x"?1:2)));$("nx").onclick=()=>step(LN+1);$("lb").onclick=()=>lrn(0);$("ab").onclick=()=>{if($("mode").value!=="online")lrn(1)};
 function qs(s,a,B,q){const v=ev(s);if(v>=B)return B;if(v>a)a=v;if(!q)return a;for(const m of gen(s)){if(!s.b[m.t]&&!m.e)continue;const n=ap(s,m);if(att(n.b,n.b.indexOf(s.t+"K"),n.t))continue;const x=-qs(n,-B,-a,q-1);if(x>=B)return B;if(x>a)a=x}return a}
 const DET={
@@ -412,7 +412,8 @@ const ml=legal(n).length;if(inChk(n))t+=ml?"Dá xeque: o rei adversário precisa
 const a=gen({...n,t:s.t,ep:-1}).filter(y=>y.f==m.t&&n.b[y.t]&&n.b[y.t][1]!="K").map(y=>PW[n.b[y.t][1]]+" em "+SQ(y.t));
 if(a.length)t+="Agora ataca: "+a.join(", ")+". ";
 if(!q&&p!="K"&&att(n.b,m.t,n.t))t+=att(n.b,m.t,s.t)?"A casa é atacada, mas a peça está protegida. ":"Atenção: a peça pode ser capturada e está sem proteção. ";return t.trim()}
-function lclick(i){if(guidedActive)return guidedClick(i);
+function lclick(i){if(openingActive)return openingClick(i);
+if(guidedActive)return guidedClick(i);
 const x=LS,n=LN,L=x[3].length,us=$("us").value,q=S.b[i],ex0=n<L?mv(S,x[3][n].split("|")[0]):null;
 if(ex0&&us!="x"&&S.t!=us)return;
 const ms=sel>=0?tg.filter(m=>m.t==i):[];
@@ -446,13 +447,13 @@ function setTacticsMode(enabled){
 }
 $("courseBack").onclick=()=>lrn(0);
 $("practice").onclick=()=>{
- if(guidedActive)endGuidedLesson();
+ if(guidedActive||openingActive)endGuidedLesson();
  setTacticsMode(!tacticsMode);
  if(tacticsMode)$("ls").value=LL.indexOf(D.find(([group])=>group===tacticsGroup)[1][0]);
  $("ls").onchange();
 };
 $('finishLesson').onclick=()=>{if(!LS||$('finishLesson').disabled)return;completed[LS[0]]=true;try{localStorage.setItem('xadrez-course-v21',JSON.stringify(completed))}catch{};const lessons=tacticsMode?D.find(([group])=>group===tacticsGroup)[1]:LL;const next=lessons[lessons.indexOf(LS)+1];if(next){$('ls').value=LL.indexOf(next);$('ls').onchange()}else courseUI()};
-const guidedStages=[
+const backRankStages=[
  {
   title:"1 de 3 · Encontre o mate",
   position:"6k1/5ppp/8/8/8/8/8/4R1K1 w",
@@ -467,6 +468,7 @@ const guidedStages=[
   hints:["Compare a casa h7 com a posição anterior.","Jogue a torre de e1 para e8. Observe o que acontece com o rei."],
   move:"e1e8",
   reply:"g8h7",
+  result:"O rei encontrou uma saída",
   success:"As pretas jogaram Rh7. O xeque da torre ainda controla a oitava fileira, mas h7 ficou livre. Antes de anunciar mate, procure casas de fuga, capturas da peça que dá xeque e bloqueios."
  },
  {
@@ -477,15 +479,305 @@ const guidedStages=[
   success:"A torre fecha a primeira fileira e os peões brancos bloqueiam a fuga. Você reconheceu o mesmo padrão com as cores invertidas."
  }
 ];
+const academyModules=[
+ {
+  "id": "defesa",
+  "title": "Fundamentos · Defender o rei",
+  "takeaway": "Ao sofrer xeque, considere fuga, captura e bloqueio.",
+  "stages": [
+   {
+    "position": "4r1k1/8/8/8/8/8/8/4K3 w",
+    "prompt": "Saia do xeque movendo o rei.",
+    "moves": [
+     "e1d1",
+     "e1f1",
+     "e1d2",
+     "e1f2"
+    ],
+    "hints": [
+     "Uma torre ataca todas as casas livres da coluna e.",
+     "Busque uma casa nas colunas d ou f."
+    ],
+    "success": "A fuga funciona porque a casa de destino também é segura."
+   },
+   {
+    "position": "4r1k1/8/8/8/8/8/8/2B1K3 w",
+    "prompt": "Agora use o bispo para defender o rei sem movê-lo.",
+    "moves": [
+     "c1e3"
+    ],
+    "hints": [
+     "Coloque uma peça entre a torre e o rei.",
+     "Siga a diagonal c1–d2–e3."
+    ],
+    "success": "Be3 bloqueia a coluna. Um xeque de cavalo não pode ser bloqueado."
+   }
+  ]
+ },
+ {
+  "id": "principios",
+  "title": "Princípios · Centro e desenvolvimento",
+  "takeaway": "Desenvolva com objetivo: melhore uma peça e faça o adversário responder a uma ameaça.",
+  "stages": [
+   {
+    "position": "@e2e4 e7e5",
+    "prompt": "Desenvolva uma peça menor atacando e5.",
+    "moves": [
+     "g1f3"
+    ],
+    "hints": [
+     "Veja o cavalo de g1.",
+     "Em f3, ele alcança e5."
+    ],
+    "success": "Cf3 desenvolve e pressiona um peão central no mesmo lance."
+   },
+   {
+    "position": "@e2e4 e7e5 g1f3 b8c6 f1c4 f8c5",
+    "prompt": "Proteja o rei e coloque a torre perto do centro no mesmo lance.",
+    "moves": [
+     "e1g1"
+    ],
+    "hints": [
+     "O caminho entre rei e torre está livre.",
+     "No roque curto, o rei avança duas casas para a direita."
+    ],
+    "success": "O rei fica em g1 e a torre entra em f1. Confira sempre as casas atacadas antes de rocar."
+   }
+  ]
+ },
+ {
+  "id": "garfo",
+  "title": "Táticas · Garfos de cavalo",
+  "takeaway": "Use a geometria do cavalo para procurar xeques que também ameacem uma peça.",
+  "stages": [
+   {
+    "position": "4k3/7r/8/3N4/8/8/8/4K3 w",
+    "prompt": "Ataque o rei e a torre com o mesmo lance de cavalo.",
+    "moves": [
+     "d5f6"
+    ],
+    "hints": [
+     "Quais casas permitem ao cavalo atacar e8 e h7?",
+     "Experimente f6."
+    ],
+    "success": "Cf6+ ataca e8 e h7. As pretas têm de atender ao xeque primeiro."
+   },
+   {
+    "position": "4k3/8/8/8/3n4/8/7R/4K3 b",
+    "prompt": "Agora as pretas jogam. Encontre o garfo contra rei e torre.",
+    "moves": [
+     "d4f3"
+    ],
+    "hints": [
+     "A casa de chegada precisa atacar e1 e h2.",
+     "Experimente f3."
+    ],
+    "success": "Cf3+ usa o mesmo padrão com as cores invertidas."
+   }
+  ]
+ },
+ {
+  "id": "centro",
+  "title": "Aberturas · Preparar o centro",
+  "takeaway": "Vincule os primeiros lances à casa que quer disputar.",
+  "stages": [
+   {
+    "position": "@e2e4 e7e5 g1f3 b8c6 f1c4 f8c5",
+    "prompt": "Na Italiana, prepare d4 para poder recapturar de peão após …exd4.",
+    "moves": [
+     "c2c3"
+    ],
+    "hints": [
+     "Um peão em c3 ou e3 poderia capturar em d4.",
+     "O peão da coluna e já está em e4."
+    ],
+    "success": "c3 prepara d4. As pretas também podem jogar …Cf6 para pressionar e4."
+   },
+   {
+    "position": "@e2e4",
+    "prompt": "Jogue de pretas e dispute d4 pelo flanco da dama.",
+    "moves": [
+     "c7c5"
+    ],
+    "hints": [
+     "Qual peão pode atacar d4 após avançar duas casas?",
+     "Olhe o peão de c7."
+    ],
+    "success": "…c5 inicia a Siciliana e cria uma estrutura assimétrica."
+   }
+  ]
+ },
+ {
+  "id": "torre",
+  "title": "Estratégia · Ativar a torre",
+  "takeaway": "Uma coluna aberta ajuda quando dá acesso a um alvo ou a uma casa de entrada.",
+  "stages": [
+   {
+    "position": "6k1/5ppp/8/8/8/8/5PPP/R5K1 w",
+    "prompt": "Use a coluna a para invadir e atacar f7 pela lateral.",
+    "moves": [
+     "a1a7"
+    ],
+    "hints": [
+     "A torre pode subir pela coluna a.",
+     "Pare na fileira dos peões pretos."
+    ],
+    "success": "Ta7 pressiona f7. Avalie se a casa de entrada está segura antes de invadir."
+   },
+   {
+    "position": "6k1/5ppp/8/8/8/P7/5PPP/R5K1 w",
+    "prompt": "A coluna a está bloqueada. Leve a torre à coluna aberta mais próxima.",
+    "moves": [
+     "a1b1"
+    ],
+    "hints": [
+     "Em a2, o peão continuaria no caminho.",
+     "A coluna b está livre dos dois lados."
+    ],
+    "success": "Tb1 prepara a entrada por b7 sem mover o peão de a3."
+   }
+  ]
+ },
+ {
+  "id": "finais",
+  "title": "Finais · O rei escolta o peão",
+  "takeaway": "Use o rei para controlar as casas que o peão ainda precisa percorrer.",
+  "stages": [
+   {
+    "position": "4k3/8/4K3/4P3/8/8/8/8 w",
+    "prompt": "Libere e6 mantendo a proteção de e6 e e7.",
+    "moves": [
+     "e6d6",
+     "e6f6"
+    ],
+    "hints": [
+     "Não recue o rei.",
+     "Mova o rei para o lado, na sexta fileira."
+    ],
+    "success": "O rei abre a passagem e continua protegendo as próximas duas casas do peão."
+   },
+   {
+    "position": "4k3/4P3/3K4/8/8/8/8/8 b",
+    "prompt": "Jogue a única defesa legal das pretas e observe a resposta branca.",
+    "moves": [
+     "e8f7"
+    ],
+    "hints": [
+     "O rei branco impede a captura em e7.",
+     "f7 é a única saída legal."
+    ],
+    "success": "Rd7 protege a casa de promoção e8. O rei preto terá de mover, e o peão poderá promover.",
+    "reply": "d6d7"
+   }
+  ]
+ },
+ {
+  "id": "calculo",
+  "title": "Cálculo · Sacrifício e mate",
+  "takeaway": "Calcule a resposta forçada antes de decidir se vale sacrificar material.",
+  "stages": [
+   {
+    "position": "r5k1/5ppp/8/8/8/8/4Q3/4R1K1 w",
+    "prompt": "Sacrifique a dama dando xeque para atrair a torre preta.",
+    "moves": [
+     "e2e8"
+    ],
+    "hints": [
+     "Procure um xeque na oitava fileira.",
+     "Depois de De8+ Txe8, olhe a torre branca em e1."
+    ],
+    "success": "De8+ força …Txe8. A torre preta fica na mesma coluna que a torre branca.",
+    "reply": "a8e8"
+   },
+   {
+    "position": "4r1k1/5ppp/8/8/8/8/8/4R1K1 w",
+    "prompt": "A torre preta capturou a dama. Termine a combinação.",
+    "moves": null,
+    "hints": [
+     "A torre branca pode capturar a torre preta.",
+     "Verifique f7, g7 e h7 antes de chamar de mate."
+    ],
+    "success": "Txe8# termina a variante. O sacrifício funcionou porque a resposta era forçada."
+   }
+  ]
+ }
+];
+academyModules.splice(2,0,{id:"mate",title:"Táticas · Mate do corredor",takeaway:"Verifique fuga, captura e bloqueio antes de chamar um lance de mate.",stages:backRankStages});
+academyModules.splice(4,0,{
+ "id": "linhas",
+ "title": "Táticas · Cravada e ataque descoberto",
+ "takeaway": "Alinhe as peças em uma linha e verifique o que acontece quando a peça que está no meio sai.",
+ "stages": [
+  {
+   "position": "4k3/4n3/8/8/8/8/8/R5K1 w",
+   "prompt": "Crave o cavalo de e7 contra o rei. A torre terá de atacar o cavalo pela mesma coluna do rei.",
+   "moves": [
+    "a1e1"
+   ],
+   "hints": [
+    "Rei e cavalo ocupam a coluna e.",
+    "Leve a torre para e1."
+   ],
+   "success": "Te1 cria uma cravada absoluta. Se o cavalo sair de e7, deixa o próprio rei em xeque, o que seria ilegal."
+  },
+  {
+   "position": "5k2/4n3/8/8/8/8/8/4R1K1 b",
+   "prompt": "O rei preto agora está em f8. Retire o cavalo do ataque e coloque-o em d5.",
+   "moves": [
+    "e7d5"
+   ],
+   "hints": [
+    "Observe que o rei saiu da coluna e.",
+    "d5 é uma casa central ao alcance do cavalo."
+   ],
+   "success": "…Cd5 é legal porque o rei ficou em f8. A torre ataca o cavalo, mas já não existe uma cravada."
+  },
+  {
+   "position": "4k3/8/8/8/8/8/4B3/4R1K1 w",
+   "prompt": "Mova o bispo para que tanto ele quanto a torre deem xeque ao rei preto.",
+   "moves": [
+    "e2b5",
+    "e2h5"
+   ],
+   "hints": [
+    "Ao sair de e2, o bispo abre a coluna da torre.",
+    "Procure as diagonais que chegam a e8."
+   ],
+   "success": "A torre dá xeque pela coluna e e o bispo dá xeque pela diagonal. No xeque duplo, o rei precisa se mover."
+  }
+ ]
+});
+let academyModule=academyModules[0],openingActive=false;
+let academyCompleted={};
+try{academyCompleted=JSON.parse(localStorage.getItem("xadrez-academia-30")||"{}")||{}}catch{}
+function refreshTrack(){
+ const select=$("academyTrack");
+ select.replaceChildren();
+ for(const module of academyModules){
+  const option=document.createElement("option");
+  option.value=module.id;
+  option.textContent=module.title+(academyCompleted[module.id]?" ✓":"");
+  select.appendChild(option);
+ }
+ select.value=academyModule.id;
+}
+function fromUci(position,uci){return mv(position,uci.slice(0,4)+uci.slice(4).toUpperCase())}
+function fromLine(line){
+ let position=fen(DF);
+ for(const uci of line.split(" ").filter(Boolean))position=ap(position,fromUci(position,uci));
+ return position;
+}
 let guidedActive=false,guidedStage=0,guidedHintIndex=0,guidedSolved=false;
 
 function showGuidedPanel(enabled){
  $("guidedLesson").hidden=!enabled;
- $("standardLessons").hidden=enabled;
- $("guidedToggle").textContent=enabled?"Voltar à lista de lições":"Aula guiada · Mate do corredor";
+ $("standardLessons").hidden=enabled||openingActive;
+ $("openingLesson").hidden=!openingActive;
+ $("openingToggle").textContent=openingActive?"Voltar às lições":"Explorar aberturas";
+ $("guidedToggle").textContent=enabled?"Voltar às lições":"Iniciar aula guiada";
 }
 function endGuidedLesson(){
- guidedActive=false;
+ guidedActive=false;openingActive=false;stopCoach();
  showGuidedPanel(false);
  step(0);
 }
@@ -493,21 +785,25 @@ function openGuidedStage(index){
  guidedStage=index;
  guidedHintIndex=0;
  guidedSolved=false;
- const stage=guidedStages[index];
- S=fen(stage.position);
+ const stage=academyModule.stages[index];
+ stopCoach();
+ S=stage.position.startsWith("@")?fromLine(stage.position.slice(1)):fen(stage.position);
+ coachPosition=S;coachAttempt=null;
+ $("coach").disabled=false;
+ $("coachFeedback").textContent="";
  last=null;sel=-1;tg=[];hint=null;
- $("guidedTitle").textContent=stage.title;
+ $("guidedTitle").textContent=academyModule.title+" · Etapa "+(index+1)+"/"+academyModule.stages.length;
  $("guidedPrompt").textContent=stage.prompt;
  $("guidedFeedback").textContent="";
  $("guidedHint").disabled=false;
  $("guidedNext").disabled=true;
- $("guidedNext").textContent=index+1===guidedStages.length?"Concluir aula":"Próxima etapa";
+ $("guidedNext").textContent=index+1===academyModule.stages.length?"Concluir aula":"Próxima etapa";
  $("st").textContent=S.t==="w"?"Brancas jogam":"Pretas jogam";
  draw();
 }
 function guidedClick(square){
  if(guidedSolved)return;
- const stage=guidedStages[guidedStage];
+ const stage=academyModule.stages[guidedStage];
  const move=tg.find(candidate=>candidate.t===square);
  if(!move){
   sel=S.b[square]?.[0]===S.t?square:-1;
@@ -515,14 +811,19 @@ function guidedClick(square){
   draw();
   return;
  }
+ stopCoach();
+ coachAttempt=move;
+ $("coach").disabled=false;
+ $("coachFeedback").textContent="";
  const next=ap(S,move);
  const check=inChk(next);
  const replies=legal(next);
- const solved=stage.move?sameMove(move,mv(S,stage.move)):check&&!replies.length;
+ const targets=stage.moves??(stage.move?[stage.move]:null);
+ const solved=targets?targets.some(uci=>sameMove(move,fromUci(S,uci))):check&&!replies.length;
  sel=-1;tg=[];
  if(!solved){
   const escape=replies.find(reply=>next.b[reply.f]?.[1]==="K");
-  const feedback=stage.move?"Para comparar as duas posições, repita o xeque da primeira etapa.":!check?"Esse lance não dá xeque. Procure uma casa de onde a torre ataque o rei.":escape?"É xeque, mas o rei pode escapar para "+SQ(escape.t)+".":"É xeque, mas as peças podem responder com "+nt(next,replies[0])+".";
+  const feedback=targets?nt(S,move)+". "+ex(S,move,true)+" Volte ao objetivo: "+stage.hints[0]:!check?"Esse lance não dá xeque. Procure uma casa de onde a torre ataque o rei.":escape?"É xeque, mas o rei pode escapar para "+SQ(escape.t)+".":"É xeque, mas as peças podem responder com "+nt(next,replies[0])+".";
   $("guidedFeedback").textContent=feedback;
   draw();
   return;
@@ -536,27 +837,328 @@ function guidedClick(square){
  $("guidedFeedback").textContent=stage.success;
  $("guidedHint").disabled=true;
  $("guidedNext").disabled=false;
- $("st").textContent=stage.reply?"O rei encontrou uma saída":"Xeque-mate";
+ $("st").textContent=stage.result??(stage.reply?"Veja a resposta no tabuleiro":check&&!replies.length?"Xeque-mate":"Objetivo alcançado");
  draw();
 }
 $("guidedToggle").onclick=()=>{
  if(guidedActive){endGuidedLesson();return}
  setTacticsMode(false);
+ openingActive=false;
  guidedActive=true;
  showGuidedPanel(true);
  openGuidedStage(0);
 };
 $("guidedHint").onclick=()=>{
- const hints=guidedStages[guidedStage].hints;
+ const hints=academyModule.stages[guidedStage].hints;
  $("guidedFeedback").textContent=hints[guidedHintIndex];
  guidedHintIndex=Math.min(guidedHintIndex+1,hints.length-1);
 };
 $("guidedNext").onclick=()=>{
  if(!guidedSolved)return;
- if(guidedStage+1<guidedStages.length){openGuidedStage(guidedStage+1);return}
- $("guidedFeedback").textContent="Aula concluída. Antes de chamar um lance de mate, verifique fuga, captura e bloqueio.";
+ if(guidedStage+1<academyModule.stages.length){openGuidedStage(guidedStage+1);return}
+ academyCompleted[academyModule.id]=true;
+ try{localStorage.setItem("xadrez-academia-30",JSON.stringify(academyCompleted))}catch{}
+ refreshTrack();
+ $("guidedFeedback").textContent="Aula concluída. "+academyModule.takeaway;
  $("guidedNext").disabled=true;
 };
+$("academyTrack").onchange=()=>{
+ academyModule=academyModules.find(module=>module.id===$("academyTrack").value);
+ if(guidedActive)openGuidedStage(0);
+};
+
+let coachController=null,coachPosition=null,coachAttempt=null;
+function stopCoach(){
+ coachController?.abort();
+ coachController=null;
+}
+function coachScore(line){
+ if(line.mate===null)return (line.score/100).toFixed(2);
+ return line.mate<0?"sofre mate em "+Math.abs(line.mate):"dá mate em "+line.mate;
+}
+$("coach").onclick=async()=>{
+ stopCoach();
+ const controller=new AbortController();
+ coachController=controller;
+ const position=coachPosition,attempt=coachAttempt;
+ $("coach").disabled=true;
+ $("coachFeedback").textContent="Stockfish está calculando…";
+ let engine;
+ try{
+  engine=window.createReviewEngine(controller.signal);
+  await engine.ready();
+  const [candidate]=await engine.evaluate(position);
+  const move=fromUci(position,candidate.uci);
+  let comparison="";
+  if(attempt&&!sameMove(move,attempt)){
+   const uci=SQ(attempt.f)+SQ(attempt.t)+(attempt.p||"").toLowerCase();
+   const [played]=await engine.evaluate(position,uci);
+   comparison=" Seu lance: "+nt(position,attempt)+" ("+coachScore(played)+"). "+ex(position,attempt,true);
+  }
+  if(controller.signal.aborted)return;
+  $("coachFeedback").textContent="Stockfish sugere "+nt(position,move)+" ("+coachScore(candidate)+", para o lado a jogar). "+ex(position,move,true)+comparison+" Compare esses lances com o objetivo da etapa.";
+ }catch{
+  if(!controller.signal.aborted)$("coachFeedback").textContent="Stockfish indisponível. As dicas da aula continuam disponíveis.";
+ }finally{
+  engine?.close();
+  if(coachController===controller){coachController=null;$("coach").disabled=false}
+ }
+};
+
+const openingBook={
+ "": {
+  "title": "Posição inicial",
+  "plan": "Compare ocupar o centro com o peão do rei ou da dama.",
+  "choices": [
+   "e2e4",
+   "d2d4"
+  ]
+ },
+ "e2e4": {
+  "title": "Peão do rei",
+  "plan": "e4 abre caminho para bispo e dama. As pretas podem ocupar e5, atacar d4 pelo flanco ou preparar …d5.",
+  "choices": [
+   "e7e5",
+   "c7c5",
+   "e7e6",
+   "c7c6"
+  ]
+ },
+ "e2e4 e7e5": {
+  "title": "Jogo aberto",
+  "plan": "Desenvolva atacando e5 e compare as respostas pretas.",
+  "choices": [
+   "g1f3"
+  ]
+ },
+ "e2e4 e7e5 g1f3": {
+  "title": "Pressão em e5",
+  "plan": "…Cc6 defende e5. …Cf6 ataca e4 em troca.",
+  "choices": [
+   "b8c6",
+   "g8f6"
+  ]
+ },
+ "e2e4 e7e5 g1f3 g8f6": {
+  "title": "Petroff",
+  "plan": "As pretas contra-atacam e4. Confira os dois peões centrais antes de capturar.",
+  "choices": []
+ },
+ "e2e4 e7e5 g1f3 b8c6": {
+  "title": "Italiana ou Espanhola",
+  "plan": "Bc4 mira f7. Bb5 pressiona o cavalo que sustenta e5.",
+  "choices": [
+   "f1c4",
+   "f1b5"
+  ]
+ },
+ "e2e4 e7e5 g1f3 b8c6 f1c4": {
+  "title": "Italiana",
+  "plan": "Compare …Bc5, que mira f2, com …Cf6, que ataca e4.",
+  "choices": [
+   "f8c5",
+   "g8f6"
+  ]
+ },
+ "e2e4 e7e5 g1f3 b8c6 f1c4 f8c5": {
+  "title": "Italiana clássica",
+  "plan": "c3 prepara d4 com apoio. Se as pretas capturarem em d4, o peão de c3 pode recapturar.",
+  "choices": [
+   "c2c3"
+  ]
+ },
+ "e2e4 e7e5 g1f3 b8c6 f1c4 f8c5 c2c3": {
+  "title": "Plano de ruptura",
+  "plan": "As pretas podem jogar …Cf6 e pressionar e4. Antes de avançar d4, confira o centro e a segurança do rei.",
+  "choices": []
+ },
+ "e2e4 e7e5 g1f3 b8c6 f1c4 g8f6": {
+  "title": "Dois Cavalos",
+  "plan": "As pretas pressionam e4 sem atrasar o desenvolvimento.",
+  "choices": []
+ },
+ "e2e4 e7e5 g1f3 b8c6 f1b5": {
+  "title": "Espanhola",
+  "plan": "O bispo pressiona c6. Roque e d4 são planos comuns, conforme a resposta preta.",
+  "choices": []
+ },
+ "e2e4 c7c5": {
+  "title": "Siciliana",
+  "plan": "…c5 disputa d4. Compare a preparação com cavalo e a preparação apoiada por peão.",
+  "choices": [
+   "g1f3",
+   "c2c3"
+  ]
+ },
+ "e2e4 c7c5 g1f3": {
+  "title": "Siciliana · preparação da variante aberta",
+  "plan": "Após d4 e …cxd4, o cavalo pode recuperar o peão em d4.",
+  "choices": []
+ },
+ "e2e4 c7c5 c2c3": {
+  "title": "Siciliana Alapin",
+  "plan": "c3 apoia d4. As pretas podem reagir com …d5 ou …Cf6.",
+  "choices": []
+ },
+ "e2e4 e7e6": {
+  "title": "Francesa",
+  "plan": "…e6 prepara …d5. O bispo de c8 pode ficar atrás da corrente de peões.",
+  "choices": [
+   "d2d4"
+  ]
+ },
+ "e2e4 e7e6 d2d4": {
+  "title": "Centro da Francesa",
+  "plan": "As pretas desafiam e4 jogando …d5.",
+  "choices": [
+   "d7d5"
+  ]
+ },
+ "e2e4 e7e6 d2d4 d7d5": {
+  "title": "Francesa · tensão central",
+  "plan": "e5 fecha o centro. exd5 muda a estrutura. Quando o centro fecha, …c5 pressiona d4.",
+  "choices": []
+ },
+ "e2e4 c7c6": {
+  "title": "Caro-Kann",
+  "plan": "…c6 prepara …d5 e mantém livre a diagonal do bispo de c8.",
+  "choices": [
+   "d2d4"
+  ]
+ },
+ "e2e4 c7c6 d2d4": {
+  "title": "Centro da Caro-Kann",
+  "plan": "…d5 força as brancas a decidir como tratar o peão de e4.",
+  "choices": [
+   "d7d5"
+  ]
+ },
+ "e2e4 c7c6 d2d4 d7d5": {
+  "title": "Caro-Kann · disputa de e4",
+  "plan": "Compare a casa c8 com a Francesa. Aqui o bispo pode sair antes de …e6.",
+  "choices": []
+ },
+ "d2d4": {
+  "title": "Peão da dama",
+  "plan": "d4 ocupa o centro e controla e5. Compare …d5, que ocupa, e …Cf6, que controla e4.",
+  "choices": [
+   "d7d5",
+   "g8f6"
+  ]
+ },
+ "d2d4 d7d5": {
+  "title": "Pressão no centro",
+  "plan": "c4 desafia d5. Bf4 desenvolve o bispo antes de fechar a diagonal com e3.",
+  "choices": [
+   "c2c4",
+   "c1f4"
+  ]
+ },
+ "d2d4 d7d5 c2c4": {
+  "title": "Gambito da Dama",
+  "plan": "Compare aceitar com …dxc4 e sustentar d5 com …e6 ou …c6.",
+  "choices": [
+   "d5c4",
+   "e7e6",
+   "c7c6"
+  ]
+ },
+ "d2d4 d7d5 c2c4 d5c4": {
+  "title": "Gambito da Dama Aceito",
+  "plan": "As brancas podem recuperar c4 após e3. As pretas cedem presença no centro ao aceitar.",
+  "choices": []
+ },
+ "d2d4 d7d5 c2c4 e7e6": {
+  "title": "Gambito da Dama Recusado",
+  "plan": "…e6 sustenta d5 e restringe o bispo de c8. …c5 é uma ruptura típica.",
+  "choices": []
+ },
+ "d2d4 d7d5 c2c4 c7c6": {
+  "title": "Defesa Eslava",
+  "plan": "…c6 sustenta d5 e mantém livre a diagonal do bispo de c8.",
+  "choices": []
+ },
+ "d2d4 d7d5 c1f4": {
+  "title": "Sistema Londres",
+  "plan": "O bispo sai antes de e3. c3 pode defender d4, mas fique atento à pressão em b2.",
+  "choices": []
+ },
+ "d2d4 g8f6": {
+  "title": "Defesas Índias",
+  "plan": "As pretas controlam e4 pelo cavalo. As brancas podem ocupar mais espaço com c4.",
+  "choices": [
+   "c2c4"
+  ]
+ },
+ "d2d4 g8f6 c2c4": {
+  "title": "Estruturas índias",
+  "plan": "…g6 prepara o fianqueto. …e6 permite disputar d5 ou cravar um futuro cavalo em c3.",
+  "choices": [
+   "g7g6",
+   "e7e6"
+  ]
+ },
+ "d2d4 g8f6 c2c4 g7g6": {
+  "title": "Fianqueto de rei",
+  "plan": "Após Cc3 Bg7 e e4, …d6 tende à Índia do Rei e …d5 à Grünfeld.",
+  "choices": []
+ },
+ "d2d4 g8f6 c2c4 e7e6": {
+  "title": "Estruturas de …e6",
+  "plan": "Após Cc3, …Bb4 inicia a Nimzo-Índia. …d5 permite transposições.",
+  "choices": []
+ }
+};
+let openingPath=[];
+function renderOpening(){
+ const path=openingPath.join(" ");
+ const {title,plan,choices}=openingBook[path];
+ S=fromLine(path);
+ last=null;sel=-1;tg=[];hint=null;
+ $("openingTitle").textContent=title;
+ $("openingPlan").textContent=plan;
+ $("openingBack").disabled=!openingPath.length;
+ $("openingReset").disabled=!openingPath.length;
+ $("st").textContent=S.t==="w"?"Brancas jogam":"Pretas jogam";
+ $("openingChoices").replaceChildren();
+ for(const uci of choices){
+  const button=document.createElement("button");
+  button.type="button";
+  button.textContent=nt(S,fromUci(S,uci));
+  button.onclick=()=>advanceOpening(uci);
+  $("openingChoices").appendChild(button);
+ }
+ draw();
+}
+function advanceOpening(uci){
+ openingPath.push(uci);
+ renderOpening();
+}
+function openingClick(square){
+ const move=tg.find(candidate=>candidate.t===square);
+ if(!move){
+  sel=S.b[square]?.[0]===S.t?square:-1;
+  tg=sel<0?[]:legal(S).filter(candidate=>candidate.f===sel);
+  draw();
+  return;
+ }
+ const uci=openingBook[openingPath.join(" ")].choices.find(candidate=>sameMove(move,fromUci(S,candidate)));
+ if(uci){advanceOpening(uci);return}
+ sel=-1;tg=[];
+ $("openingPlan").textContent=openingBook[openingPath.join(" ")].plan+" Este lance está fora das variantes do explorador.";
+ draw();
+}
+$("openingToggle").onclick=()=>{
+ if(openingActive){endGuidedLesson();return}
+ stopCoach();
+ setTacticsMode(false);
+ guidedActive=false;openingActive=true;openingPath=[];
+ showGuidedPanel(false);
+ renderOpening();
+};
+$("openingBack").onclick=()=>{openingPath.pop();renderOpening()};
+$("openingReset").onclick=()=>{openingPath=[];renderOpening()};
+refreshTrack();
 let TXB="";$("rs").onclick=()=>step(0);$("us").onchange=()=>step(0);
 reset();
 </script>

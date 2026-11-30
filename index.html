@@ -56,7 +56,7 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--sel)}
 <button id="nw">Novo jogo</button><button id="un">Desfazer</button><button id="fl">Girar</button><button id="ab">Aprender</button><button id="az">Analisar partida</button>
 </div>
 <div id="extras"><button id="onlineOpen">Jogar com amigo</button><button id="engineToggle">Motor: Stockfish</button><button id="saveGame">Exportar lances</button><p id="engineStatus">Stockfish será carregado ao jogar; motor local disponível como reserva.</p></div>
-<div id="onlinePanel" hidden><strong>Sala privada</strong><p id="onlineStatus">Crie uma sala ou entre com um código.</p><input id="roomCode" placeholder="Código da sala" maxlength="24"><label id="timeLabel">Tempo por jogador <select id="roomTime"><option value="0">Sem relógio</option><option value="3">3 min · Blitz</option><option value="5">5 min · Blitz</option><option value="10" selected>10 min · Rápida</option><option value="15">15 min · Rápida</option></select></label><button id="createRoom">Criar sala</button><button id="joinRoom">Entrar</button><button id="copyRoom">Copiar convite</button><button id="leaveRoom">Sair</button><div id="onlineActions" hidden><button id="resignRoom">Desistir</button><button id="rematchRoom">Novo jogo na sala</button><p id="gameResult"></p></div></div><div id="ln"><div id="courseNav"><button id="courseBack">Voltar ao jogo</button><button id="practice">Treinar táticas</button></div><p id="courseStats"></p><progress id="courseProgress" value="0" max="1"></progress><h2 id="lessonTitle"></h2><p id="lessonIntro"></p><select id="ls" aria-label="Lição"></select><select id="us" aria-label="Lado"><option value="x">Eu faço todos os lances</option><option value="w">Eu jogo de brancas</option><option value="b">Eu jogo de pretas</option></select><p id="lessonFeedback" aria-live="polite"></p><p id="tx" aria-live="polite"></p><p id="dt"></p><div class="r"><button id="pv">◀ Anterior</button><span id="pg"></span><button id="nx">Mostrar lance ▶</button><button id="hn">Dica</button><button id="rs">Reiniciar</button><button id="finishLesson">Concluir / próxima</button><button id="lb">Voltar ao jogo</button></div></div>
+<div id="onlinePanel" hidden><strong>Sala privada</strong><p id="onlineStatus">Crie uma sala ou entre com um código.</p><input id="roomCode" placeholder="Código da sala" maxlength="24"><label id="timeLabel">Tempo por jogador <select id="roomTime"><option value="0">Sem relógio</option><option value="3">3 min · Blitz</option><option value="5">5 min · Blitz</option><option value="10" selected>10 min · Rápida</option><option value="15">15 min · Rápida</option></select></label><button id="createRoom">Criar sala</button><button id="joinRoom">Entrar</button><button id="copyRoom">Copiar convite</button><button id="leaveRoom">Sair</button><div id="onlineActions" hidden><button id="resignRoom">Desistir</button><button id="rematchRoom">Novo jogo na sala</button><p id="gameResult"></p></div></div><div id="ln"><div id="courseNav"><button id="courseBack">Voltar ao jogo</button><button id="practice" aria-pressed="false">Treinar táticas</button></div><h2>Academia de Xadrez</h2><p id="courseStats"></p><progress id="courseProgress" value="0" max="1"></progress><h2 id="lessonTitle"></h2><p id="lessonIntro"></p><select id="ls" aria-label="Lição"></select><select id="us" aria-label="Lado"><option value="x">Eu faço todos os lances</option><option value="w">Eu jogo de brancas</option><option value="b">Eu jogo de pretas</option></select><p id="lessonFeedback" aria-live="polite"></p><p id="tx" aria-live="polite"></p><p id="dt"></p><div class="r"><button id="pv">◀ Anterior</button><span id="pg"></span><button id="nx">Mostrar lance ▶</button><button id="hn">Dica</button><button id="rs">Reiniciar</button><button id="finishLesson">Concluir / próxima</button><button id="lb">Voltar ao jogo</button></div></div>
 <div id="an"><p id="as"></p><div id="al"></div><p id="at"></p><div class="r"><button id="ap1">◀</button><span id="ag"></span><button id="aq1">▶</button><button id="bk2">Voltar à partida</button></div></div>
 </div></div><div id="pr"><div></div></div>
 <script>
@@ -123,7 +123,9 @@ $("nw").onclick=()=>{if($("mode").value!=="online")reset();else window.onlineRem
 $("fl").onclick=()=>{flip=!flip;draw()};
 $("un").onclick=()=>{if($("mode").value==="online"||!H.length)return;tok++;let h=H.pop();S=h.s;last=h.l;
 if($("mode").value!="2"&&!human()&&H.length){h=H.pop();S=h.s;last=h.l}sel=-1;tg=[];draw();maybeAI()};
-let LS=null,LN=0;const LL=[],DF="rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq -";
+let LS=null,LN=0;
+let tacticsMode=false;
+const tacticsGroup="Táticas — exercícios";const LL=[],DF="rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq -";
 function fen(f){let[p,t,c,e]=f.split(" ");c=c||"";const b=[];for(const ch of p){if(ch=="/")continue;if(+ch)for(let k=0;k<+ch;k++)b.push(null);else b.push((ch<"a"?"w":"b")+ch.toUpperCase())}
 return{b,t,c:{wK:+/K/.test(c),wQ:+/Q/.test(c),bK:+/k/.test(c),bQ:+/q/.test(c)},ep:e&&e!="-"?(8-e[1])*8+"abcdefgh".indexOf(e[0]):-1}}
 function mv(s,u){const f=(8-u[1])*8+"abcdefgh".indexOf(u[0]),t=(8-u[3])*8+"abcdefgh".indexOf(u[2]);return legal(s).find(m=>m.f==f&&m.t==t&&(m.p||"")==(u[4]||""))}
@@ -164,18 +166,22 @@ const D=[
 ["Oposição","8/8/4k3/8/4K3/8/8/8 w","Reis frente a frente com uma casa entre eles: quem tem de mover cede terreno. É a chave dos finais de peão. Toque no rei para ver as opções.",[]],
 ["Rei e peão: promoção","4k3/8/4K3/4P3/8/8/8/8 w","Rei à frente do peão, com oposição, leva à promoção.",["e6d6","e8d8","e5e6","d8e8","e6e7|O peão é protegido pelo rei.","e8f7","d6d7","f7f6","e7e8Q|O peão promove."]],
 ["Posição de Lucena","1K1k4/1P6/8/8/8/8/r7/2R5 w","Final avançado de torre e peão contra torre. A técnica da “ponte” leva o peão à promoção.",["c1d1|Xeque que afasta o rei preto.","d8e7","d1d4|A ponte: preparando o escudo.","a2a1","b8c7","a1c1","c7b6","c1b1","b6c6","b1c1","c6b5","c1b1","d4b4|A torre bloqueia os xeques.","b1b4","b5b4|O peão b7 promove em seguida."]]]]];
-D.splice(1,0,["Táticas — exercícios",[
+D.splice(1,0,[tacticsGroup,[
 ["Garfo de cavalo","4k3/7r/8/3N4/8/8/8/4K3 w","Encontre um xeque de cavalo que também ataque a torre em h7.",["d5f6|O cavalo dá xeque ao rei em e8 e ameaça a torre em h7."]],
 ["Mate em um: dama","7k/8/5K2/8/8/8/8/6Q1 w","Encontre o mate em um. O rei branco protege a casa decisiva.",["g1g7|A dama dá mate protegida pelo rei."]],
 ["Mate em um: torre","7k/8/6K1/8/8/8/8/R7 w","Use a torre para dar mate na última fileira.",["a1a8|O rei branco impede a fuga."]]
 ]]);for(const[g,a]of D){const og=document.createElement("optgroup");og.label=g;for(const x of a){const o=document.createElement("option");o.value=LL.push(x)-1;o.textContent=x[0];og.appendChild(o)}$("ls").appendChild(og)}
 let completed={};try{completed=JSON.parse(localStorage.getItem('xadrez-course-v21')||'{}')||{}}catch{};
 function courseUI(){const x=LS;if(!x)return;const count=LL.filter(y=>completed[y[0]]).length;$('courseStats').textContent=count+' de '+LL.length+' lições concluídas';$('courseProgress').max=LL.length;$('courseProgress').value=count;$('lessonTitle').textContent=x[0];$('lessonIntro').textContent=x[2];$('finishLesson').disabled=!!x[3].length&&LN<x[3].length;}
-function step(n){const x=LS;n=Math.max(0,Math.min(n,x[3].length));S=fen(x[1]||DF);last=null;let ps;for(let i=0;i<n;i++){ps=S;last=mv(S,x[3][i].split("|")[0]);S=ap(S,last)}LN=n;sel=-1;tg=[];const L0=x[3].length,up=n<L0?mv(S,x[3][n].split("|")[0]):null,u0=$("us").value;hint=null;draw();const cm=up?x[3][n].split("|")[1]:"";$("tx").textContent=TXB=!L0?"Explore os movimentos no tabuleiro.":(n?"✓ "+nt(ps,last)+" jogado.\n\n":"")+(up?"Próximo lance: "+nt(S,up)+" ("+(S.t=="w"?"brancas":"pretas")+")\n"+ex(S,up,true)+(cm?"\nIdeia: "+cm:""):"Fim da lição.");$("dt").textContent=DET[x[0]]||"";$("pg").textContent=n+"/"+x[3].length;$("pv").disabled=!n;$("nx").disabled=n>=x[3].length;
+function step(n,solvedMove=null){const x=LS;n=Math.max(0,Math.min(n,x[3].length));S=fen(x[1]||DF);last=null;let ps;for(let i=0;i<n;i++){ps=S;last=solvedMove??mv(S,x[3][i].split("|")[0]);S=ap(S,last)}LN=n;sel=-1;tg=[];const L0=x[3].length,up=n<L0?mv(S,x[3][n].split("|")[0]):null,u0=$("us").value;hint=null;draw();const cm=up?x[3][n].split("|")[1]:"";$("tx").textContent=TXB=!L0?"Explore os movimentos no tabuleiro.":(n?"✓ "+nt(ps,last)+" jogado.\n\n":"")+(up?"Próximo lance: "+nt(S,up)+" ("+(S.t=="w"?"brancas":"pretas")+")\n"+ex(S,up,true)+(cm?"\nIdeia: "+cm:""):"Fim da lição.");if(tacticsMode){
+  TXB=up?"Encontre a solução no tabuleiro.":"✓ "+nt(ps,last)+". "+ex(ps,last);
+  $("tx").textContent=TXB;
+}
+$("dt").textContent=tacticsMode?"":DET[x[0]]||"";$("pg").textContent=n+"/"+x[3].length;$("pv").disabled=!n;$("nx").disabled=n>=x[3].length;
 const L=x[3].length,us=$("us").value,wait=n<L&&us!="x"&&S.t!=us;
 $("st").textContent=!L?"Toque numa peça e mova: eu explico cada lance.":n>=L?"Lição concluída! Toque em Reiniciar para repetir.":wait?"Vez do adversário…":"Sua vez ("+(S.t=="w"?"brancas":"pretas")+"): faça o lance da lição ou toque em Dica.";
 courseUI();$("lessonFeedback").textContent=n===L&&L?"Muito bem! Conclua a lição para registrar seu progresso.":"";if(wait)setTimeout(()=>{if(LS===x&&LN===n)step(n+1)},900)}
-let savedGame=null;function lrn(on){if(on){savedGame={S,H,last,flip};window.onlineLeave?.();$("onlinePanel").hidden=true;$("extras").hidden=true;}else{$("extras").hidden=false;}$("ln").style.display=on?"block":"none";$("ct").style.display=on?"none":"flex";if(on){tok++;flip=false;LS=LL[$("ls").value];step(0)}else{LS=null;tok++;if(savedGame){({S,H,last,flip}=savedGame);savedGame=null;sel=-1;tg=[];hint=null;draw();maybeAI()}else reset()}}
+let savedGame=null;function lrn(on){if(on){savedGame={S,H,last,flip};window.onlineLeave?.();$("onlinePanel").hidden=true;$("extras").hidden=true;}else{setTacticsMode(false);$("extras").hidden=false;}$("ln").style.display=on?"block":"none";$("ct").style.display=on?"none":"flex";if(on){tok++;flip=false;LS=LL[$("ls").value];step(0)}else{LS=null;tok++;if(savedGame){({S,H,last,flip}=savedGame);savedGame=null;sel=-1;tg=[];hint=null;draw();maybeAI()}else reset()}}
 $("ls").onchange=()=>{LS=LL[$("ls").value];step(0)};$("pv").onclick=()=>step(Math.max(0,LN-($("us").value=="x"?1:2)));$("nx").onclick=()=>step(LN+1);$("lb").onclick=()=>lrn(0);$("ab").onclick=()=>{if($("mode").value!=="online")lrn(1)};
 function qs(s,a,B,q){const v=ev(s);if(v>=B)return B;if(v>a)a=v;if(!q)return a;for(const m of gen(s)){if(!s.b[m.t]&&!m.e)continue;const n=ap(s,m);if(att(n.b,n.b.indexOf(s.t+"K"),n.t))continue;const x=-qs(n,-B,-a,q-1);if(x>=B)return B;if(x>a)a=x}return a}
 const DET={
@@ -245,13 +251,40 @@ function lclick(i){const x=LS,n=LN,L=x[3].length,us=$("us").value,q=S.b[i],ex0=n
 if(ex0&&us!="x"&&S.t!=us)return;
 const ms=sel>=0?tg.filter(m=>m.t==i):[];
 if(ms.length){const m=ex0&&ms.find(y=>y.p==ex0.p)||ms[0];
+if(ex0&&tacticsMode){
+ const mateExercise=x[0].startsWith("Mate em um");
+ const next=ap(S,m);
+ const solved=mateExercise?inChk(next)&&!legal(next).length:m.f===ex0.f&&m.t===ex0.t&&m.p===ex0.p;
+ if(solved)return step(n+1,m);
+ hint=null;sel=-1;tg=[];draw();
+ $("tx").textContent=nt(S,m)+" não resolve o desafio. Tente outro lance ou use a dica.";
+ return;
+}
 if(ex0){if(m.f==ex0.f&&m.t==ex0.t&&m.p==ex0.p)return step(n+1);
 const t="✗ Esse não é o lance da lição ("+nt(S,m)+"): "+ex(S,m)+"\n\n"+TXB;hint=ex0;sel=-1;tg=[];draw();$("tx").textContent=t;return}
 if(L){$("tx").textContent="Lição concluída! Toque em Reiniciar para repetir.";return}
 const t=nt(S,m)+": "+ex(S,m),t0=S.t,nn=ap(S,m);nn.t=t0;S=nn;last=m;sel=-1;tg=[];hint=null;draw();$("tx").textContent=t;return}
 if(q&&q[0]==S.t){sel=i;tg=legal(S).filter(m=>m.f==i&&!(S.b[m.t]&&S.b[m.t][1]=="K"));if(!L)$("tx").textContent=PW[q[1]][0].toUpperCase()+PW[q[1]].slice(1)+" em "+SQ(i)+": "+tg.length+" casas possíveis (os pontos). Toque em uma para mover."}else{sel=-1;tg=[]}draw()}
 $("hn").onclick=()=>{if(!LS||LN>=LS[3].length)return;hint=mv(S,LS[3][LN].split("|")[0]);sel=hint.f;tg=[hint];draw();$("tx").textContent="Dica: "+nt(S,hint)+" (marcado em verde). Toque no ponto para jogar.\n\n"+TXB};
-$('courseBack').onclick=()=>lrn(0);$('practice').onclick=()=>{const i=LL.findIndex(x=>x[0]==='Garfo de cavalo');$('ls').value=i;$('ls').onchange()};$('finishLesson').onclick=()=>{if(!LS||LS[3].length&&LN<LS[3].length)return;completed[LS[0]]=true;try{localStorage.setItem('xadrez-course-v21',JSON.stringify(completed))}catch{};const i=LL.indexOf(LS);if(i+1<LL.length){$('ls').value=i+1;$('ls').onchange()}else courseUI()};
+
+function setTacticsMode(enabled){
+ tacticsMode=enabled;
+ $("practice").textContent=enabled?"Ver todas as lições":"Treinar táticas";
+ $("practice").setAttribute("aria-pressed",String(enabled));
+ $("us").hidden=$("nx").hidden=enabled;
+ if(enabled)$("us").value="x";
+ for(const group of $("ls").children){
+  group.hidden=enabled&&group.label!==tacticsGroup;
+  group.disabled=group.hidden;
+ }
+}
+$("courseBack").onclick=()=>lrn(0);
+$("practice").onclick=()=>{
+ setTacticsMode(!tacticsMode);
+ if(tacticsMode)$("ls").value=LL.indexOf(D.find(([group])=>group===tacticsGroup)[1][0]);
+ $("ls").onchange();
+};
+$('finishLesson').onclick=()=>{if(!LS||LS[3].length&&LN<LS[3].length)return;completed[LS[0]]=true;try{localStorage.setItem('xadrez-course-v21',JSON.stringify(completed))}catch{};const lessons=tacticsMode?D.find(([group])=>group===tacticsGroup)[1]:LL;const next=lessons[lessons.indexOf(LS)+1];if(next){$('ls').value=LL.indexOf(next);$('ls').onchange()}else courseUI()};
 let TXB="";$("rs").onclick=()=>step(0);$("us").onchange=()=>step(0);
 reset();
 </script>

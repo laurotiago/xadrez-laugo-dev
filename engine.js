@@ -1,0 +1,414 @@
+/* =====================================================
+   XADREZ LAUGO
+   Stockfish 19 Lite Single WASM
+   Motor de xadrez e exportação de partidas
+   ===================================================== */
+
+(() => {
+    'use strict';
+
+    // CONFIGURAÇÕES DO MOTOR
+
+    const FILE = 'stockfish-19-lite-single.js';
+
+    const LEVELS = {
+        1: { skill: 3, depth: 3 },
+        2: { skill: 10, depth: 7 },
+        3: { skill: 20, depth: 12 }
+    };
+
+    let worker = null;
+    let job = null;
+    let phase = 'idle';
+
+    window.engineEnabled = true;
+
+
+    // STATUS DO MOTOR
+
+    function status(message) {
+        $('engineStatus').textContent = message;
+    }
+
+
+    // CONVERTER TABULEIRO PARA FEN
+
+    function positionFen(s) {
+        const rows = [];
+
+        for (let r = 0; r < 8; r++) {
+            let row = '';
+            let empty = 0;
+
+            for (let c = 0; c < 8; c++) {
+                const piece = s.b[r * 8 + c];
+
+                if (!piece) {
+                    empty++;
+                    continue;
+                }
+
+                if (empty) {
+                    row += empty;
+                    empty = 0;
+                }
+
+                row += piece[0] === 'w'
+                    ? piece[1]
+                    : piece[1].toLowerCase();
+            }
+
+            if (empty) {
+                row += empty;
+            }
+
+            rows.push(row);
+        }
+
+        const rights = ['wK', 'wQ', 'bK', 'bQ']
+            .filter(k => s.c[k])
+            .map(k =>
+                k[0] === 'w'
+                    ? k[1]
+                    : k[1].toLowerCase()
+            )
+            .join('') || '-';
+
+        const enPassant = s.ep < 0
+            ? '-'
+            : SQ(s.ep);
+
+        // O estado original não possui contador
+        // de meio-lances.
+
+        return `${rows.join('/')} ${s.t} ${rights} ${enPassant} 0 1`;
+    }
+
+
+    // VERIFICAR SE O CÁLCULO AINDA É VÁLIDO
+
+    function isCurrent(j) {
+        return (
+            j.token === tok &&
+            !human() &&
+            !over &&
+            !LS &&
+            !AN &&
+            $('mode').value !== 'online'
+        );
+    }
+
+
+    // LIMPAR TAREFA ATUAL
+
+    function clearJob() {
+        if (job) {
+            clearTimeout(job.timer);
+        }
+
+        job = null;
+    }
+
+
+    // ENCERRAR WEB WORKER
+
+    function dispose() {
+        clearJob();
+
+        if (worker) {
+            worker.terminate();
+        }
+
+        worker = null;
+        phase = 'idle';
+    }
+
+
+    // MOTOR LOCAL DE EMERGÊNCIA
+
+    function fail(reason) {
+        const current = job;
+
+        dispose();
+
+        if (!current || !isCurrent(current)) {
+            return;
+        }
+
+        console.warn('[Stockfish]', reason);
+
+        status(
+            'Motor local em uso (Stockfish indisponível).'
+        );
+
+        const move = best();
+
+        if (move) {
+            play(move);
+        }
+    }
+
+
+    // INICIAR CÁLCULO
+
+    function search() {
+        if (!job) {
+            return;
+        }
+
+        if (!isCurrent(job)) {
+            dispose();
+            return;
+        }
+
+        phase = 'search';
+
+        worker.postMessage(
+            'position fen ' + job.fen
+        );
+
+        worker.postMessage(
+            'go depth ' + job.level.depth
+        );
+    }
+
+
+    // CONFIGURAR DIFICULDADE
+
+    function configure() {
+        if (!job) {
+            return;
+        }
+
+        phase = 'waiting';
+
+        worker.postMessage(
+            'setoption name Skill Level value ' +
+            job.level.skill
+        );
+
+        worker.postMessage('isready');
+    }
+
+
+    // RECEBER RESPOSTAS DO STOCKFISH
+
+    function receive(event) {
+        const lines = String(event.data)
+            .split(/\r?\n/);
+
+        for (const line of lines) {
+            const msg = line.trim();
+
+            // Motor inicializado
+
+            if (msg === 'uciok' && phase === 'boot') {
+                configure();
+                continue;
+            }
+
+            // Motor pronto para calcular
+
+            if (
+                msg === 'readyok' &&
+                phase === 'waiting'
+            ) {
+                search();
+                continue;
+            }
+
+            // Aguardar o melhor movimento
+
+            if (
+                !msg.startsWith('bestmove ') ||
+                phase !== 'search' ||
+                !job
+            ) {
+                continue;
+            }
+
+            const current = job;
+
+            if (!isCurrent(current)) {
+                dispose();
+                return;
+            }
+
+            const uci = msg.split(/\s+/)[1] || '';
+
+            const move = mv(
+                S,
+                uci.slice(0, 4) +
+                uci.slice(4).toUpperCase()
+            );
+
+            if (!move) {
+                fail('Lance inválido: ' + uci);
+                return;
+            }
+
+            clearJob();
+
+            phase = 'ready';
+
+            status('Stockfish 19 Lite ativo');
+
+            play(move);
+        }
+    }
+
+
+    // FUNÇÃO PRINCIPAL DO MOTOR
+
+    window.engineMove = function (token) {
+
+        if (job) {
+            dispose();
+        }
+
+        const current = {
+            token: token,
+            fen: positionFen(S),
+            level: LEVELS[+$('lvl').value] ||
+                   LEVELS[2]
+        };
+
+        if (!isCurrent(current)) {
+            return;
+        }
+
+        job = current;
+
+        // Limite de segurança: 12 segundos
+
+        current.timer = setTimeout(() => {
+            if (job === current) {
+                fail(
+                    'Tempo limite de cálculo excedido'
+                );
+            }
+        }, 12000);
+
+        status('Stockfish 19 Lite: calculando…');
+
+        try {
+
+            if (!worker) {
+
+                phase = 'boot';
+
+                const instance = new Worker(FILE);
+
+                worker = instance;
+
+                instance.onmessage = event => {
+                    if (worker === instance) {
+                        receive(event);
+                    }
+                };
+
+                instance.onerror = event => {
+                    if (worker === instance) {
+                        fail(
+                            event.message ||
+                            'Falha no Worker'
+                        );
+                    }
+                };
+
+                instance.postMessage('uci');
+
+            } else {
+
+                configure();
+
+            }
+
+        } catch (error) {
+            fail(error);
+        }
+    };
+
+
+    // ALTERNAR ENTRE STOCKFISH E MOTOR LOCAL
+
+    $('engineToggle').onclick = () => {
+
+        window.engineEnabled =
+            !window.engineEnabled;
+
+        $('engineToggle').textContent =
+            'Motor: ' +
+            (
+                window.engineEnabled
+                    ? 'Stockfish'
+                    : 'Local'
+            );
+
+        const current = job;
+
+        dispose();
+
+        status(
+            window.engineEnabled
+                ? 'Stockfish 19 Lite selecionado.'
+                : 'Motor local selecionado.'
+        );
+
+        if (current && isCurrent(current)) {
+
+            if (window.engineEnabled) {
+
+                window.engineMove(current.token);
+
+            } else {
+
+                const move = best();
+
+                if (move) {
+                    play(move);
+                }
+
+            }
+        }
+    };
+
+
+    // EXPORTAR HISTÓRICO DA PARTIDA
+
+    $('saveGame').onclick = () => {
+
+        const moves = H
+            .slice(1)
+            .map(h => h.l)
+            .concat(last ? [last] : []);
+
+        const text = moves.map((m, i) => {
+
+            const number = i % 2
+                ? ''
+                : (i / 2 + 1) + '. ';
+
+            return number + nt(H[i].s, m);
+
+        }).join(' ');
+
+        const blob = new Blob(
+            [text],
+            { type: 'text/plain' }
+        );
+
+        const url = URL.createObjectURL(blob);
+
+        const link = document.createElement('a');
+
+        link.href = url;
+        link.download = 'partida.txt';
+        link.click();
+
+        setTimeout(() => {
+            URL.revokeObjectURL(url);
+        }, 1000);
+    };
+
+})();

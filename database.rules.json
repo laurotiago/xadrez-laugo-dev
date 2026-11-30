@@ -1,0 +1,26 @@
+{
+  "rules": {
+    "rooms": {
+      "$room": {
+        ".read": "auth != null",
+        ".write": "auth != null && ((!data.exists() && newData.child('white').val() == auth.uid && newData.child('black').val() == '' && newData.child('count').val() == 0 && newData.child('moves').val() == '') || (data.exists() && newData.child('white').val() == data.child('white').val() && ((data.child('black').val() == '' && data.child('white').val() != auth.uid && newData.child('black').val() == auth.uid && newData.child('count').val() == data.child('count').val() && newData.child('moves').val() == data.child('moves').val()) || (newData.child('black').val() == data.child('black').val() && data.child('black').val() != '' && newData.child('count').val() == data.child('count').val() + 1 && ((data.child('count').val() % 2 == 0 && data.child('white').val() == auth.uid) || (data.child('count').val() % 2 == 1 && data.child('black').val() == auth.uid)))) ) )",
+        ".validate": "newData.hasChildren(['white','black','count','moves'])",
+        "white": {
+          ".validate": "newData.isString()"
+        },
+        "black": {
+          ".validate": "newData.isString()"
+        },
+        "count": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000"
+        },
+        "moves": {
+          ".validate": "newData.isString() && newData.val().length <= 7000"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    }
+  }
+}

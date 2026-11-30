@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2a2420">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.webp">
+<link rel="apple-touch-icon" href="apple-touch-icon.webp">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Xadrez">
+<title>Xadrez | Clube</title>
+<style>
+:root{--bg:#f3efe7;--fg:#2a2420;--panel:#e4ddd0;--lt:#ecd9b5;--dk:#a9784f;--sel:#e8c53a;--lm:rgba(222,190,60,.55);--chk:#d9534f;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1c1a18;--fg:#eee6d8;--panel:#2c2824}}
+:root[data-theme="dark"]{--bg:#1c1a18;--fg:#eee6d8;--panel:#2c2824}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg);font-family:Georgia,"Times New Roman",serif}
+body{display:flex;flex-direction:column;align-items:center;gap:10px;padding:10px;min-height:100%}
+h1{font-size:1.3rem;margin:4px 0 0;letter-spacing:.02em}
+#st{font-size:1.05rem;min-height:1.4em;text-align:center}
+#bd{--s:min(96vw,68vh,600px);width:var(--s);height:var(--s);display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));border:3px solid var(--dk);border-radius:4px;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.q{position:relative;overflow:hidden;min-width:0;min-height:0;display:flex;align-items:center;justify-content:center;font-size:calc(var(--s)/8*.8);line-height:1;cursor:pointer;font-family:"Segoe UI Symbol","Noto Sans Symbols 2","DejaVu Sans",sans-serif}
+.l{background:var(--lt)}.d{background:var(--dk)}
+.q.la{background:var(--lm)}.q.se{background:var(--sel)}.q.ck{background:var(--chk)}
+.pw{color:#fff;text-shadow:0 0 2px #000,0 0 2px #000,0 0 1px #000}.pb{color:#1b1511}
+.q.t::after{content:"";position:absolute;width:30%;height:30%;border-radius:50%;background:rgba(30,30,30,.35)}
+.q.t.c::after{width:92%;height:92%;background:none;border:5px solid rgba(30,30,30,.35)}
+.co{position:absolute;font-size:calc(var(--s)/8*.17);font-family:Georgia,serif;opacity:.7;color:#222;line-height:1}
+.co.r{top:2px;left:3px}.co.f{bottom:2px;right:3px}
+#ct{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:600px}
+button,select{font:inherit;font-size:.95rem;padding:8px 12px;border-radius:6px;border:1px solid var(--dk);background:var(--panel);color:var(--fg)}
+button:focus-visible,select:focus-visible{outline:3px solid var(--sel)}
+#pr{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;z-index:5}
+#pr div{background:var(--panel);padding:16px;border-radius:10px;display:flex;gap:10px}
+#pr button{font-size:2.4rem;padding:4px 14px;font-family:"Segoe UI Symbol","Noto Sans Symbols 2","DejaVu Sans",sans-serif}
+#ln,#an{display:none;width:min(96vw,600px);background:var(--panel);border-radius:8px;padding:12px;font-size:1rem;line-height:1.5}
+#ln select{width:100%;margin-bottom:6px}#tx{white-space:pre-line;min-height:5.5em;margin:10px 0 6px}#dt{font-size:.92rem;opacity:.9;margin:0 0 12px;padding-left:8px;border-left:3px solid var(--dk)}#dt:empty{display:none}#at{min-height:6em;margin:6px 0}#as{white-space:pre-line;margin:0;font-size:.92rem}
+#al{display:flex;flex-wrap:wrap;gap:4px;max-height:8.5em;overflow:auto;margin:8px 0}#al button{padding:3px 7px;font-size:.8rem}#al .m1{background:#e7b53a;color:#000}#al .m2{background:#e08a3a;color:#000}#al .m3{background:#d9534f;color:#fff}#al .cu{outline:3px solid var(--sel)}.q.bm{box-shadow:inset 0 0 0 4px #2e9e5b}
+.r{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+
+:root{--bg:#262522;--fg:#f5f3ee;--panel:#353430;--lt:#ecd9b5;--dk:#a9784f;--sel:#a9c66b}body{font-family:system-ui,sans-serif;gap:14px;padding:20px}h1{font-size:1.7rem}button,select{font-family:inherit;border:0;background:#464540;padding:10px 14px}button:hover{filter:brightness(1.15)}#nw,#ab,#onlineOpen{background:#668c3e;color:white;font-weight:700}#bd{border:0;border-radius:5px;box-shadow:0 8px 24px #0005;--s:min(94vw,70vh,650px)}#ct{max-width:650px}#onlinePanel,#extras{width:min(94vw,650px);background:var(--panel);padding:14px;border-radius:10px}#onlinePanel input{max-width:100%;padding:10px;background:#262522;color:white;border:1px solid #777;border-radius:5px}#onlinePanel p,#extras p{margin:8px 0;font-size:.9rem}#onlinePanel button{margin:3px}#ln,#an{max-width:650px}#st{font-weight:600}.q.la{background:#b5bd64}.q.se{background:#a9c66b}button:disabled{opacity:.45}#extras{display:flex;flex-wrap:wrap;gap:8px;align-items:center}#extras p{flex-basis:100%}
+
+[hidden]{display:none!important} #workspace{display:grid;grid-template-columns:auto;gap:16px;align-items:start;justify-content:center} #boardArea{min-width:0} #sideArea{min-width:0;display:grid;gap:12px} #sideArea:empty{display:none} #ln,#an,#ct,#extras,#onlinePanel{width:100%;max-width:none} #ln{padding:20px} #tx{min-height:0;background:#262522;padding:14px;border-radius:8px} #dt{margin-top:12px} #lessonIntro{line-height:1.55} #courseProgress{width:100%;accent-color:#81a653} #lessonTitle{margin:8px 0} #courseNav{display:flex;gap:8px;flex-wrap:wrap} #courseNav button{flex:1} #st{margin-bottom:10px} #lessonFeedback{font-size:.9rem;color:#b9d890} @media(min-width:950px){#workspace{grid-template-columns:minmax(0,650px) minmax(300px,410px);width:min(100%,1100px)} #bd{--s:min(100%,65vh,650px);width:100%;height:auto;aspect-ratio:1; } .q{font-size:clamp(24px,5vw,60px)} } @media(max-width:949px){#workspace{width:min(100%,650px)} #bd{--s:min(94vw,650px);width:100%;height:auto;aspect-ratio:1} #ln{padding:14px} body{padding:10px} }
+.clock{background:#353430;padding:10px 14px;border-radius:6px;margin:8px 0;font-size:1.2rem;font-variant-numeric:tabular-nums;font-weight:700}.clock.active{background:#668c3e;color:white}.clock.low{color:#ffb3a8}#onlineActions{margin-top:12px}#onlineActions button{background:#668c3e}#resignRoom{background:#a34b40!important}#onlinePanel label{display:block;margin:8px 0}</style>
+</head>
+<body>
+<h1>♞ Xadrez Clube</h1><div style="color:#b9b7ad;font-size:.85rem">JOGAR · APRENDER · EVOLUIR</div>
+<div id="workspace"><div id="boardArea"><div id="st"></div>
+<div id="clockTop" class="clock" hidden></div><div id="bd"></div><div id="clockBottom" class="clock" hidden></div>
+</div><div id="sideArea"><div id="ct">
+<select id="mode" aria-label="Modo"><option value="w">Você: brancas</option><option value="b">Você: pretas</option><option value="2">Dois jogadores locais</option><option value="online">Online</option></select>
+<select id="lvl" aria-label="Nível"><option value="1">Fácil</option><option value="2" selected>Médio</option><option value="3">Difícil</option></select>
+<button id="nw">Novo jogo</button><button id="un">Desfazer</button><button id="fl">Girar</button><button id="ab">Aprender</button><button id="az">Analisar partida</button>
+</div>
+<div id="extras"><button id="onlineOpen">Jogar com amigo</button><button id="engineToggle">Motor: Stockfish</button><button id="saveGame">Exportar lances</button><p id="engineStatus">Stockfish será carregado ao jogar; motor local disponível como reserva.</p></div>
+<div id="onlinePanel" hidden><strong>Sala privada</strong><p id="onlineStatus">Crie uma sala ou entre com um código.</p><input id="roomCode" placeholder="Código da sala" maxlength="24"><label id="timeLabel">Tempo por jogador <select id="roomTime"><option value="0">Sem relógio</option><option value="3">3 min · Blitz</option><option value="5">5 min · Blitz</option><option value="10" selected>10 min · Rápida</option><option value="15">15 min · Rápida</option></select></label><button id="createRoom">Criar sala</button><button id="joinRoom">Entrar</button><button id="copyRoom">Copiar convite</button><button id="leaveRoom">Sair</button><div id="onlineActions" hidden><button id="resignRoom">Desistir</button><button id="rematchRoom">Novo jogo na sala</button><p id="gameResult"></p></div></div><div id="ln"><div id="courseNav"><button id="courseBack">Voltar ao jogo</button><button id="practice">Treinar táticas</button></div><p id="courseStats"></p><progress id="courseProgress" value="0" max="1"></progress><h2 id="lessonTitle"></h2><p id="lessonIntro"></p><select id="ls" aria-label="Lição"></select><select id="us" aria-label="Lado"><option value="x">Eu faço todos os lances</option><option value="w">Eu jogo de brancas</option><option value="b">Eu jogo de pretas</option></select><p id="lessonFeedback" aria-live="polite"></p><p id="tx" aria-live="polite"></p><p id="dt"></p><div class="r"><button id="pv">◀ Anterior</button><span id="pg"></span><button id="nx">Mostrar lance ▶</button><button id="hn">Dica</button><button id="rs">Reiniciar</button><button id="finishLesson">Concluir / próxima</button><button id="lb">Voltar ao jogo</button></div></div>
+<div id="an"><p id="as"></p><div id="al"></div><p id="at"></p><div class="r"><button id="ap1">◀</button><span id="ag"></span><button id="aq1">▶</button><button id="bk2">Voltar à partida</button></div></div>
+</div></div><div id="pr"><div></div></div>
+<script>
+const U={K:"♚",Q:"♛",R:"♜",B:"♝",N:"♞",P:"♟"},V={P:100,N:320,B:330,R:500,Q:900,K:0};
+const K8=[[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]],N=[[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]];
+const OR=K8.filter(d=>!(d[0]&&d[1])),DG=K8.filter(d=>d[0]&&d[1]);
+function init(){const r="RNBQKBNR",b=Array(64).fill(null);for(let i=0;i<8;i++){b[i]="b"+r[i];b[8+i]="bP";b[48+i]="wP";b[56+i]="w"+r[i]}return{b,t:"w",c:{wK:1,wQ:1,bK:1,bQ:1},ep:-1}}
+function att(b,sq,by){const r=sq>>3,c=sq&7,g=(rr,cc)=>rr>=0&&rr<8&&cc>=0&&cc<8?b[rr*8+cc]:undefined,pr=by=="w"?r+1:r-1;
+for(const dc of[-1,1])if(g(pr,c+dc)==by+"P")return 1;
+for(const[a,e]of N)if(g(r+a,c+e)==by+"N")return 1;
+for(const[a,e]of K8)if(g(r+a,c+e)==by+"K")return 1;
+for(const[a,e]of K8){let rr=r+a,cc=c+e,x;while((x=g(rr,cc))===null){rr+=a;cc+=e}
+if(x&&x[0]==by){const dg=a&&e;if(x[1]=="Q"||(dg&&x[1]=="B")||(!dg&&x[1]=="R"))return 1}}return 0}
+function gen(s){const{b,t,c,ep}=s,o=t=="w"?"b":"w",m=[];
+for(let i=0;i<64;i++){const p=b[i];if(!p||p[0]!=t)continue;const r=i>>3,cl=i&7,k=p[1],add=(to,x)=>{if(b[to]?.[1]!=="K")m.push({f:i,t:to,...x})};
+if(k=="P"){const d=t=="w"?-1:1,sr=t=="w"?6:1,pr=t=="w"?0:7,push=(to,x)=>{if(to>>3==pr)for(const q of"QRBN")add(to,{p:q,...x});else add(to,x)};
+let to=i+d*8;if(!b[to]){push(to,{});if(r==sr&&!b[to+d*8])add(to+d*8,{dp:1})}
+for(const dc of[-1,1]){const cc=cl+dc;if(cc<0||cc>7)continue;to=(r+d)*8+cc;if(b[to]&&b[to][0]==o)push(to,{});else if(to==ep)add(to,{e:1})}}
+else if(k=="N"||k=="K"){for(const[a,e]of k=="N"?N:K8){const rr=r+a,cc=cl+e;if(rr<0||rr>7||cc<0||cc>7)continue;const to=rr*8+cc;if(!b[to]||b[to][0]==o)add(to,{})}
+if(k=="K"){const w=t=="w"?56:0;if(i==w+4&&!att(b,i,o)){
+if(c[t+"K"]&&!b[w+5]&&!b[w+6]&&b[w+7]==t+"R"&&!att(b,w+5,o)&&!att(b,w+6,o))add(w+6,{cs:1});
+if(c[t+"Q"]&&!b[w+3]&&!b[w+2]&&!b[w+1]&&b[w]==t+"R"&&!att(b,w+3,o)&&!att(b,w+2,o))add(w+2,{cs:2})}}}
+else for(const[a,e]of k=="R"?OR:k=="B"?DG:K8){let rr=r+a,cc=cl+e;while(rr>=0&&rr<8&&cc>=0&&cc<8){const to=rr*8+cc;if(!b[to])add(to,{});else{if(b[to][0]==o)add(to,{});break}rr+=a;cc+=e}}}
+return m}
+function ap(s,m){const b=s.b.slice(),c={...s.c},p=b[m.f];b[m.t]=m.p?s.t+m.p:p;b[m.f]=null;
+if(m.e)b[m.t+(s.t=="w"?8:-8)]=null;
+if(m.cs==1){b[m.t-1]=b[m.t+1];b[m.t+1]=null}if(m.cs==2){b[m.t+1]=b[m.t-2];b[m.t-2]=null}
+if(p[1]=="K"){c[s.t+"K"]=0;c[s.t+"Q"]=0}
+for(const q of[m.f,m.t]){if(q==63)c.wK=0;if(q==56)c.wQ=0;if(q==7)c.bK=0;if(q==0)c.bQ=0}
+return{b,t:s.t=="w"?"b":"w",c,ep:m.dp?(m.f+m.t)/2:-1}}
+const inChk=s=>att(s.b,s.b.indexOf(s.t+"K"),s.t=="w"?"b":"w");
+function legal(s){return gen(s).filter(m=>{const n=ap(s,m);return!att(n.b,n.b.indexOf(s.t+"K"),n.t)})}
+function ev(s){let x=0;for(let i=0;i<64;i++){const p=s.b[i];if(!p)continue;const r=i>>3,c=i&7,cen=7-Math.abs(c-3.5)-Math.abs(r-3.5);let v=V[p[1]];
+if(p[1]=="N"||p[1]=="B")v+=cen*6;if(p[1]=="P")v+=cen*3+(p[0]=="w"?6-r:r-1)*6;x+=p[0]=="w"?v:-v}return s.t=="w"?x:-x}
+function nm(s,d,a,B){const ms=legal(s);if(!ms.length)return inChk(s)?-99999-d:0;if(!d)return qs(s,a,B,3);
+ms.sort((x,y)=>(s.b[y.t]?1:0)-(s.b[x.t]?1:0));
+for(const m of ms){const v=-nm(ap(s,m),d-1,-B,-a);if(v>=B)return B;if(v>a)a=v}return a}
+function best(){const L=+$("lvl").value;let bm=null,bv=-1e9;for(const m of legal(S)){const v=-nm(ap(S,m),L-1,-1e6,1e6)+Math.random()*(L==1?150:8);if(v>bv){bv=v;bm=m}}return bm}
+
+const $=id=>document.getElementById(id);
+let S,H,sel=-1,tg=[],last=null,flip=false,over=false,tok=0;
+const human=()=>{const m=$("mode").value;return m=="online"?!!window.onlineCanPlay?.(S.t):m=="2"||m==S.t};
+function reset(){S=init();H=[];sel=-1;tg=[];last=null;tok++;flip=$("mode").value=="b";draw();maybeAI()}
+function draw(){const ms=legal(S),ck=inChk(S),kp=ck?S.b.indexOf(S.t+"K"):-1;over=!ms.length;const who=S.t=="w"?"Brancas":"Pretas";
+$("st").textContent=over?(ck?"Xeque-mate! "+(S.t=="w"?"Pretas":"Brancas")+" vencem.":"Empate por afogamento."):(who+" jogam"+(ck?" — xeque!":""));
+const bd=$("bd");bd.innerHTML="";
+for(let k=0;k<64;k++){const i=flip?63-k:k,r=i>>3,c=i&7,p=S.b[i],e=document.createElement("div");
+e.className="q "+((r+c)%2?"d":"l");
+if(last&&(i==last.f||i==last.t))e.classList.add("la");if(hint&&(i==hint.f||i==hint.t))e.classList.add("bm");if(i==sel)e.classList.add("se");if(i==kp)e.classList.add("ck");
+if(tg.some(m=>m.t==i)){e.classList.add("t");if(p)e.classList.add("c")}
+if(p){e.textContent=U[p[1]]+"\uFE0E";e.classList.add(p[0]=="w"?"pw":"pb")}
+if(k%8==0)e.insertAdjacentHTML("beforeend",'<span class="co r">'+(8-r)+"</span>");
+if(k>55)e.insertAdjacentHTML("beforeend",'<span class="co f">'+"abcdefgh"[c]+"</span>");
+e.onclick=()=>click(i);bd.appendChild(e)}window.onlineClockUI?.()}
+function click(i){if(AN)return;if(LS)return lclick(i);if(over||!human())return;const p=S.b[i];
+if(sel>=0){const ms=tg.filter(m=>m.t==i);if(ms.length){ms[0].p?promo(ms):play(ms[0]);return}}
+if(p&&p[0]==S.t){sel=i;tg=legal(S).filter(m=>m.f==i)}else{sel=-1;tg=[]}draw()}
+function play(m){if($("mode").value==="online"){window.onlineMove?.(m);return}localPlay(m)}
+function localPlay(m){H.push({s:S,l:last});S=ap(S,m);last=m;sel=-1;tg=[];draw();maybeAI()}
+function promo(ms){const d=$("pr").firstElementChild;d.innerHTML="";for(const m of ms){const b=document.createElement("button");b.textContent=U[m.p]+"\uFE0E";b.setAttribute("aria-label",m.p);
+b.onclick=()=>{$("pr").style.display="none";play(m)};d.appendChild(b)}$("pr").style.display="flex"}
+function maybeAI(){if(over||human()||$("mode").value==="online"||LS||AN)return;const my=++tok;$("st").textContent+=" (pensando…)";setTimeout(()=>{if(my!=tok)return;if(window.engineEnabled){window.engineMove(my);return}const m=best();if(m)play(m)},60)}
+$("nw").onclick=()=>{if($("mode").value!=="online")reset();else window.onlineRematch?.()};$("mode").onchange=()=>{if($("mode").value==="online"){if(LS||AN){$("mode").value="w";return}$("onlinePanel").hidden=false;tok++;draw()}else{window.onlineLeave?.();reset()}};
+$("fl").onclick=()=>{flip=!flip;draw()};
+$("un").onclick=()=>{if($("mode").value==="online"||!H.length)return;tok++;let h=H.pop();S=h.s;last=h.l;
+if($("mode").value!="2"&&!human()&&H.length){h=H.pop();S=h.s;last=h.l}sel=-1;tg=[];draw();maybeAI()};
+let LS=null,LN=0;const LL=[],DF="rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq -";
+function fen(f){let[p,t,c,e]=f.split(" ");c=c||"";const b=[];for(const ch of p){if(ch=="/")continue;if(+ch)for(let k=0;k<+ch;k++)b.push(null);else b.push((ch<"a"?"w":"b")+ch.toUpperCase())}
+return{b,t,c:{wK:+/K/.test(c),wQ:+/Q/.test(c),bK:+/k/.test(c),bQ:+/q/.test(c)},ep:e&&e!="-"?(8-e[1])*8+"abcdefgh".indexOf(e[0]):-1}}
+function mv(s,u){const f=(8-u[1])*8+"abcdefgh".indexOf(u[0]),t=(8-u[3])*8+"abcdefgh".indexOf(u[2]);return legal(s).find(m=>m.f==f&&m.t==t&&(m.p||"")==(u[4]||""))}
+const D=[
+["Básico",[
+["Tabuleiro e valor das peças",0,"O tabuleiro tem 64 casas. Cada lado começa com 8 peões, 2 torres, 2 cavalos, 2 bispos, 1 dama e 1 rei; a dama fica na casa da sua própria cor. Valores: peão 1, cavalo 3, bispo 3, torre 5, dama 9. O rei não tem valor: perdê-lo é perder o jogo. Toque em qualquer peça para ver seus movimentos.",[]],
+["Torre","4k3/8/8/8/3R4/8/8/4K3 w","A torre anda em linha reta, na horizontal ou na vertical, quantas casas quiser, sem pular peças. Toque nela.",[]],
+["Bispo","4k3/8/8/8/3B4/8/8/4K3 w","O bispo anda nas diagonais e fica sempre na mesma cor de casa: cada lado tem um de casas claras e outro de escuras.",[]],
+["Dama","k7/8/8/8/3Q4/8/8/4K3 w","A dama junta torre e bispo. É a peça mais forte, mas não a exponha cedo demais.",[]],
+["Cavalo","4k3/8/8/8/3N4/8/8/4K3 w","O cavalo anda em L: duas casas numa direção e uma na perpendicular. É o único que pula outras peças.",[]],
+["Peão","4k3/8/8/8/8/2p5/3P4/4K3 w","O peão anda uma casa para frente (duas no primeiro lance) e captura na diagonal. Nunca recua. Toque no peão branco: ele pode capturar o peão em c3.",[]],
+["Roque","4k3/8/8/8/8/8/8/R3K2R w KQ -","O roque protege o rei e ativa a torre: o rei anda duas casas em direção à torre e ela pula para o outro lado. Só vale se rei e torre nunca se moveram, não há peças entre eles e o rei não está em xeque nem passa por casa atacada.",["e1g1|Roque pequeno: rei em g1, torre em f1."]],
+["En passant","4k3/8/8/8/3p4/8/4P3/4K3 w","Captura especial de peão.",["e2e4|O peão avançou duas casas e parou ao lado do peão preto.","d4e3|En passant: o peão preto captura como se o outro tivesse andado só uma casa. Só vale no lance imediatamente seguinte."]],
+["Promoção","8/4P1k1/8/8/8/8/8/4K3 w","Peão que chega à última fileira se transforma em outra peça.",["e7e8Q|Quase sempre em dama; às vezes um cavalo é melhor (subpromoção)."]],
+["Xeque e xeque-mate","6k1/5ppp/8/8/8/8/8/R3K3 w","Xeque é ataque ao rei: é preciso sair dele. Se não há como escapar, é xeque-mate e o jogo acaba. Se o lado a jogar não está em xeque e não tem lance legal, é afogamento: empate.",["a1a8|Mate do corredor: o rei preto está preso pelos próprios peões."]]]],
+["Mates rápidos",[
+["Mate do pastor",0,"Ataque de 4 lances contra iniciantes. Aprenda para aplicar e, principalmente, para se defender.",["e2e4","e7e5","d1h5|Dama e bispo vão mirar f7.","b8c6","f1c4","g8f6|Erro: ignorou a ameaça.","h5f7|Xeque-mate! Para evitar, jogue …g6 ou …De7 contra Dh5."]],
+["Mate do louco",0,"O mate mais rápido possível: dois lances das pretas.",["f2f3","e7e5","g2g4|Os dois lances brancos abrem a diagonal do rei.","d8h4|Xeque-mate."]]]],
+["Aberturas",[
+["Italiana (Giuoco Piano)",0,"Clássica e natural: desenvolve peças e mira f7, o ponto fraco das pretas.",["e2e4|Ocupa o centro.","e7e5","g1f3|Ataca e5 e desenvolve o cavalo.","b8c6","f1c4|O bispo mira f7.","f8c5|As pretas espelham: “jogo tranquilo”.","c2c3|Prepara d2-d4 para dominar o centro.","g8f6"]],
+["Ruy Lopez (Espanhola)",0,"Uma das aberturas mais estudadas: pressiona o cavalo que defende e5.",["e2e4","e7e5","g1f3","b8c6","f1b5|Pressão indireta sobre e5.","a7a6|Pergunta ao bispo o que ele quer (Defesa Morphy).","b5a4","g8f6","e1g1|Roque: rei seguro.","f8e7"]],
+["Siciliana (Najdorf)",0,"A defesa mais combativa contra 1.e4: jogo desequilibrado, as pretas jogam para vencer.",["e2e4","c7c5|Ataca o centro pelo flanco.","g1f3","d7d6","d2d4|As brancas abrem o centro.","c5d4","f3d4","g8f6","b1c3","a7a6|Najdorf, favorita de Fischer e Kasparov."]],
+["Francesa",0,"Sólida: as pretas montam uma corrente de peões e contra-atacam o centro depois.",["e2e4","e7e6","d2d4","d7d5|Desafia o peão e4.","b1c3","g8f6","c1g5|Cravada no cavalo f6.","f8e7"]],
+["Caro-Kann",0,"Muito sólida: as pretas evitam fraquezas e tiram o bispo de c8 antes de fechar a estrutura.",["e2e4","c7c6|Prepara d7-d5 com apoio do peão.","d2d4","d7d5","b1c3","d5e4","c3e4","c8f5|O bispo sai antes do ...e6."]],
+["Londres",0,"Sistema simples: as brancas repetem quase o mesmo esquema contra tudo. Ótimo para começar.",["d2d4","d7d5","c1f4|Bispo para fora antes de e3.","g8f6","e2e3","c7c5","c2c3","b8c6"]],
+["Inglesa",0,"Flexível: controla o centro pelos flancos antes de ocupá-lo.",["c2c4","e7e5","b1c3","g8f6","g1f3","b8c6"]],
+["Indiana do Rei",0,"Hipermoderna: as pretas deixam o centro para as brancas e o atacam depois, com ataque ao rei.",["d2d4","g8f6","c2c4","g7g6","b1c3","f8g7|Bispo fianquetado.","e2e4","d7d6","g1f3","e8g8|Roque, pronto para o contra-ataque."]]]],
+["Gambitos",[
+["Gambito da Dama",0,"Gambito é sacrificar material por vantagem de posição. Aqui o peão é recuperado com facilidade.",["d2d4","d7d5","c2c4|Oferece o peão para desviar o peão d5.","d5c4|Aceito.","g1f3","g8f6","e2e3","e7e6","f1c4|Peão recuperado, com bom desenvolvimento.","c7c5"]],
+["Gambito do Rei",0,"Romântico e agudo: as brancas dão o peão f para abrir a coluna f e atacar.",["e2e4","e7e5","f2f4|Oferece o peão.","e5f4","g1f3","g7g5|As pretas defendem o peão extra.","h2h4|Ataca g5 para abrir a posição.","g5g4","f3e5|Cheio de táticas (Kieseritzky)."]],
+["Gambito Evans",0,"Sacrifica um peão por tempo e centro; era arma de mestres do século XIX.",["e2e4","e7e5","g1f3","b8c6","f1c4","f8c5","b2b4|O gambito: tira o bispo de c5 do caminho.","c5b4","c2c3","b4a5","d2d4|Ataca e5 e abre o centro.","e5d4","e1g1|As brancas têm a iniciativa."]],
+["Gambito Dinamarquês",0,"Dois peões em troca de desenvolvimento rápido e bispos apontados ao rei.",["e2e4","e7e5","d2d4","e5d4","c2c3|Oferece o segundo peão.","d4c3","f1c4","c3b2","c1b2|Dois peões a menos, mas ataque forte."]],
+["Gambito Smith-Morra",0,"Contra a Siciliana: peão por desenvolvimento rápido e coluna aberta.",["e2e4","c7c5","d2d4","c5d4","c2c3","d4c3","b1c3","b8c6","g1f3","d7d6","f1c4"]]]],
+["Finais",[
+["Rei e dama","7k/8/5K2/8/8/8/8/6Q1 w","Mate fácil, mas cuidado com o afogamento. Em geral, aproxime o rei antes de dar xeque.",["g1g7|Xeque-mate: a dama é protegida pelo rei."]],
+["Rei e torre","7k/8/6K1/8/8/8/8/R7 w","O rei fecha as casas de fuga e a torre dá o xeque na borda.",["a1a8|Xeque-mate."]],
+["Duas torres (escada)","4k3/8/8/8/8/8/R7/1R2K3 w","Uma torre corta uma fileira e a outra dá o xeque, empurrando o rei até a borda.",["a2a7|Corta a fileira 7.","e8d8","b1b8|Xeque-mate."]],
+["Oposição","8/8/4k3/8/4K3/8/8/8 w","Reis frente a frente com uma casa entre eles: quem tem de mover cede terreno. É a chave dos finais de peão. Toque no rei para ver as opções.",[]],
+["Rei e peão: promoção","4k3/8/4K3/4P3/8/8/8/8 w","Rei à frente do peão, com oposição, leva à promoção.",["e6d6","e8d8","e5e6","d8e8","e6e7|O peão é protegido pelo rei.","e8f7","d6d7","f7f6","e7e8Q|O peão promove."]],
+["Posição de Lucena","1K1k4/1P6/8/8/8/8/r7/2R5 w","Final avançado de torre e peão contra torre. A técnica da “ponte” leva o peão à promoção.",["c1d1|Xeque que afasta o rei preto.","d8e7","d1d4|A ponte: preparando o escudo.","a2a1","b8c7","a1c1","c7b6","c1b1","b6c6","b1c1","c6b5","c1b1","d4b4|A torre bloqueia os xeques.","b1b4","b5b4|O peão b7 promove em seguida."]]]]];
+D.splice(1,0,["Táticas — exercícios",[
+["Garfo de cavalo","4k3/7r/8/3N4/8/8/8/4K3 w","Encontre um xeque de cavalo que também ataque a torre em h7.",["d5f6|O cavalo dá xeque ao rei em e8 e ameaça a torre em h7."]],
+["Mate em um: dama","7k/8/5K2/8/8/8/8/6Q1 w","Encontre o mate em um. O rei branco protege a casa decisiva.",["g1g7|A dama dá mate protegida pelo rei."]],
+["Mate em um: torre","7k/8/6K1/8/8/8/8/R7 w","Use a torre para dar mate na última fileira.",["a1a8|O rei branco impede a fuga."]]
+]]);for(const[g,a]of D){const og=document.createElement("optgroup");og.label=g;for(const x of a){const o=document.createElement("option");o.value=LL.push(x)-1;o.textContent=x[0];og.appendChild(o)}$("ls").appendChild(og)}
+let completed={};try{completed=JSON.parse(localStorage.getItem('xadrez-course-v21')||'{}')||{}}catch{};
+function courseUI(){const x=LS;if(!x)return;const count=LL.filter(y=>completed[y[0]]).length;$('courseStats').textContent=count+' de '+LL.length+' lições concluídas';$('courseProgress').max=LL.length;$('courseProgress').value=count;$('lessonTitle').textContent=x[0];$('lessonIntro').textContent=x[2];$('finishLesson').disabled=!!x[3].length&&LN<x[3].length;}
+function step(n){const x=LS;n=Math.max(0,Math.min(n,x[3].length));S=fen(x[1]||DF);last=null;let ps;for(let i=0;i<n;i++){ps=S;last=mv(S,x[3][i].split("|")[0]);S=ap(S,last)}LN=n;sel=-1;tg=[];const L0=x[3].length,up=n<L0?mv(S,x[3][n].split("|")[0]):null,u0=$("us").value;hint=null;draw();const cm=up?x[3][n].split("|")[1]:"";$("tx").textContent=TXB=!L0?"Explore os movimentos no tabuleiro.":(n?"✓ "+nt(ps,last)+" jogado.\n\n":"")+(up?"Próximo lance: "+nt(S,up)+" ("+(S.t=="w"?"brancas":"pretas")+")\n"+ex(S,up,true)+(cm?"\nIdeia: "+cm:""):"Fim da lição.");$("dt").textContent=DET[x[0]]||"";$("pg").textContent=n+"/"+x[3].length;$("pv").disabled=!n;$("nx").disabled=n>=x[3].length;
+const L=x[3].length,us=$("us").value,wait=n<L&&us!="x"&&S.t!=us;
+$("st").textContent=!L?"Toque numa peça e mova: eu explico cada lance.":n>=L?"Lição concluída! Toque em Reiniciar para repetir.":wait?"Vez do adversário…":"Sua vez ("+(S.t=="w"?"brancas":"pretas")+"): faça o lance da lição ou toque em Dica.";
+courseUI();$("lessonFeedback").textContent=n===L&&L?"Muito bem! Conclua a lição para registrar seu progresso.":"";if(wait)setTimeout(()=>{if(LS===x&&LN===n)step(n+1)},900)}
+let savedGame=null;function lrn(on){if(on){savedGame={S,H,last,flip};window.onlineLeave?.();$("onlinePanel").hidden=true;$("extras").hidden=true;}else{$("extras").hidden=false;}$("ln").style.display=on?"block":"none";$("ct").style.display=on?"none":"flex";if(on){tok++;flip=false;LS=LL[$("ls").value];step(0)}else{LS=null;tok++;if(savedGame){({S,H,last,flip}=savedGame);savedGame=null;sel=-1;tg=[];hint=null;draw();maybeAI()}else reset()}}
+$("ls").onchange=()=>{LS=LL[$("ls").value];step(0)};$("pv").onclick=()=>step(Math.max(0,LN-($("us").value=="x"?1:2)));$("nx").onclick=()=>step(LN+1);$("lb").onclick=()=>lrn(0);$("ab").onclick=()=>{if($("mode").value!=="online")lrn(1)};
+function qs(s,a,B,q){const v=ev(s);if(v>=B)return B;if(v>a)a=v;if(!q)return a;for(const m of gen(s)){if(!s.b[m.t]&&!m.e)continue;const n=ap(s,m);if(att(n.b,n.b.indexOf(s.t+"K"),n.t))continue;const x=-qs(n,-B,-a,q-1);if(x>=B)return B;if(x>a)a=x}return a}
+const DET={
+"Tabuleiro e valor das peças":"A casa inferior direita de cada jogador é sempre clara. Colunas vão de a a h e fileiras de 1 a 8, então cada casa tem nome (e4). Os valores são só um guia: um ataque ao rei ou um peão passado pode valer mais que material. Antes de cada lance, pergunte: o que meu oponente ameaça?",
+"Torre":"Torres rendem em colunas abertas e na 7ª fileira. Costumam entrar no jogo depois do roque. Nos finais, fique atrás dos peões passados, os seus ou os do adversário.",
+"Bispo":"O par de bispos é forte em posições abertas. Um bispo é ruim quando seus próprios peões ficam na cor dele. Não troque bispo por cavalo sem motivo quando o jogo está aberto.",
+"Dama":"Não saia com a dama cedo: peças menores a atacam e você perde tempo recuando. Ela é ótima para garfos e para atacar o rei com o apoio de outras peças.",
+"Cavalo":"Cavalos brilham em casas centrais protegidas por peão (postos avançados). Na borda perdem força. O garfo, atacar duas peças de uma vez, é o truque favorito dele.",
+"Peão":"Os peões formam a estrutura e não voltam, então cada avanço cria casas fracas. Peão dobrado, isolado ou atrasado é fraqueza. Peão passado (sem peões adversários à frente) é uma arma nos finais.",
+"Roque":"O roque pequeno (lado do rei) é o mais comum: rei seguro atrás de três peões. O grande ativa a torre mais rápido, mas deixa o rei mais exposto. Procure rocar nos primeiros 10 lances.",
+"En passant":"Só vale se feito no lance imediatamente seguinte ao avanço de duas casas. Parece raro, mas é decisivo em finais de peões.",
+"Promoção":"Subpromover para cavalo pode dar xeque na hora ou evitar afogamento. Cuidado: se o rei adversário não está em xeque e não tem lance legal, é empate.",
+"Xeque e xeque-mate":"Três formas de sair do xeque: mover o rei, capturar o atacante ou interpor uma peça (não dá contra cavalo). Contra o mate do corredor, abra uma saída para o rei (por exemplo h3). Sempre procure xeques, capturas e ameaças.",
+"Mate do pastor":"Contra o mate do pastor, jogue …Cc6 e depois …g6 ou …De7 para defender f7. Para as brancas, a dama sair cedo costuma perder tempo contra quem defende bem. Em f7 e f2 o rei só é defendido pelo próprio rei: ponto fraco inicial.",
+"Mate do louco":"Mostra o perigo de mexer os peões em frente ao rei sem necessidade: a diagonal e1–h4 fica aberta. Evite f3 e g4 nas primeiras jogadas.",
+"Italiana (Giuoco Piano)":"Plano das brancas: c3 e d4 para formar um grande centro, roque e jogo posicional. Pretas: …d6, …O-O e …a6. Erro comum: avançar d4 cedo demais sem apoio.",
+"Ruy Lopez (Espanhola)":"Plano: roque, c3, d4 e torre em e1. A ameaça é indireta, então não precisa tomar o cavalo na hora. Pretas pensam em …b5 para expulsar o bispo, …d6 e …O-O. Ensina a manter tensão.",
+"Siciliana (Najdorf)":"Pretas têm coluna c aberta; brancas têm mais espaço no centro. Tática típica: sacrifício em d5 ou e6 das brancas; contra-ataque no lado da dama das pretas. Plano branco comum: Be3, Dd2 e O-O-O ou g4.",
+"Francesa":"O bispo de c8 fica preso atrás de e6: o problema típico das pretas. Resolva com …b6 e …Ba6, ou …c5 e …Cc6. Brancas ganham espaço com e5.",
+"Caro-Kann":"Poucas fraquezas e o bispo c8 sai cedo. Pretas simplificam e têm bons finais; brancas têm espaço, mas precisam de paciência. Boa para quem gosta de estratégia sem riscos.",
+"Londres":"Estrutura típica: d4, Bf4, e3, Cf3, Bd3, c3 e roque. Simples e flexível. Erro: ficar passivo. Pretas atacam com …c5 e …Db6: fique atento ao peão b2.",
+"Inglesa":"Brancas controlam d5 e preparam g3 e Bg2. As posições variam e podem transpor para outras aberturas. Plano: jogo posicional e fianquetto.",
+"Indiana do Rei":"Pretas cedem espaço e depois atacam com …e5 ou …c5 e avanço de peões contra o rei branco. Brancas respondem com c5 no lado da dama. É uma abertura de risco e de ataque.",
+"Gambito da Dama":"Aceito ou recusado, as brancas ficam bem: controlam o centro com e3 e Bxc4. Pretas podem manter o peão com …b5, mas enfraquecem. Não defenda o peão a qualquer custo: desenvolva rápido.",
+"Gambito do Rei":"Se aceito, pretas ganham um peão, mas o rei fica exposto. Muita tática: cuide da diagonal a2–g8 e do rei. Exige cálculo constante.",
+"Gambito Evans":"Brancas ganham tempos e um grande centro com c3 e d4. Pretas devolvem o peão no momento certo (…d6, …Ca5). Ensina o valor do tempo e da iniciativa.",
+"Gambito Dinamarquês":"Brancas têm bispos poderosos; pretas têm peões a mais. Defesa: devolver material com …d5 para simplificar. Só vale se o ataque for concreto.",
+"Gambito Smith-Morra":"Brancas dão um peão por desenvolvimento e colunas abertas. Pretas desenvolvem com cuidado (…Cc6, …e6, …d6, …Cf6) e não saíem correndo com a dama. Eficaz em partidas rápidas.",
+"Rei e dama":"Aproxime o rei e use a dama a um salto de cavalo do rei adversário, reduzindo as casas dele. Cuidado: se ele ficar sem lances e sem xeque, é afogamento (empate).",
+"Rei e torre":"Use a torre para cortar o rei adversário, traga seu rei até a oposição e dê xeque na borda. Cuidado com o afogamento e com a regra dos 50 lances.",
+"Duas torres (escada)":"A escada se repete: uma torre limita o rei, a outra dá xeque na fileira seguinte. Termina em poucos lances. Não deixe uma torre onde o rei possa capturá-la.",
+"Oposição":"Quem tem a oposição (reis frente a frente e o outro lado deve mover) costuma vencer o final de peão. Existem oposição direta, distante e diagonal.",
+"Rei e peão: promoção":"Rei na frente do peão, na 6ª fileira, em geral vence mesmo sem oposição. Regra do quadrado: se o rei adversário está fora do quadrado do peão, ele promove. Peão de torre (colunas a e h) costuma dar empate.",
+"Posição de Lucena":"Quatro passos: 1) afastar o rei adversário com xeque; 2) fazer a ponte (Td4); 3) avançar o rei com xeques sucessivos; 4) bloquear o xeque lateral com a torre. A defesa oposta é a posição de Philidor."};
+let hint=null,AN=null,AK=0,OS,OL;
+const SQ=i=>"abcdefgh"[i&7]+(8-(i>>3)),PN={K:"R",Q:"D",R:"T",B:"B",N:"C"};
+const nt=(s,m)=>{const p=s.b[m.f][1];if(p=="K"&&m.cs)return m.cs==1?"O-O":"O-O-O";return(p=="P"?"":PN[p])+SQ(m.f)+(s.b[m.t]||m.e?"x":"-")+SQ(m.t)+(m.p?"="+PN[m.p]:"")};
+const LB=[["Melhor lance","✓"],["Bom lance",""],["Imprecisão","?!"],["Erro","?"],["Erro grave","??"]],gr=l=>l<10?0:l<30?1:l<80?2:l<200?3:4;
+function analyze(){if(!H.length){$("st").textContent="Jogue alguns lances antes de analisar.";return}
+tok++;OS=S;OL=last;const st=H.map(h=>h.s).concat(S),M=H.slice(1).map(h=>h.l).concat([last]),R=[];let k=0;AN={st,mv:M,R};
+$("ct").style.display="none";$("an").style.display="block";$("al").innerHTML="";$("at").textContent="";$("ag").textContent="";$("ap1").disabled=$("aq1").disabled=true;
+const analysisRun=AN;(function nx(){if(AN!==analysisRun)return;$("as").textContent="Analisando… "+Math.round(100*k/M.length)+"%";if(k>=M.length){fin();return}
+const s=st[k],pm=M[k];let bv=-1e9,bm=null,pv=0;
+for(const m of legal(s)){const v=Math.max(-2000,Math.min(2000,-nm(ap(s,m),2,-1e6,1e6)));if(v>bv){bv=v;bm=m}if(m.f==pm.f&&m.t==pm.t&&m.p==pm.p)pv=v}
+R.push({bm,bv,l:bv-pv});k++;setTimeout(nx,0)})()}
+function fin(){const c={w:[0,0,0],b:[0,0,0]},sm={w:0,b:0},n={w:0,b:0};
+AN.R.forEach((r,k)=>{const t=AN.st[k].t,g=gr(r.l);n[t]++;sm[t]+=Math.min(r.l,500);if(g>1)c[t][g-2]++});
+const f=t=>n[t]?Math.round(100*Math.exp(-sm[t]/n[t]/120))+"% de precisão · "+c[t][0]+" imprecisões, "+c[t][1]+" erros, "+c[t][2]+" erros graves":"sem lances";
+$("as").textContent="Brancas: "+f("w")+"\nPretas: "+f("b");
+AN.R.forEach((r,k)=>{const g=gr(r.l),b=document.createElement("button");b.textContent=(k%2?"":(k/2+1)+". ")+nt(AN.st[k],AN.mv[k])+LB[g][1];if(g>1)b.className="m"+(g-1);b.onclick=()=>vw(k);$("al").appendChild(b)});vw(0)}
+function vw(k){const{st,mv:M,R}=AN,n=M.length;AK=k;S=st[k];last=k?M[k-1]:null;hint=k<n?R[k].bm:null;
+[...$("al").children].forEach((e,j)=>e.classList.toggle("cu",j==k));let t;
+if(k>=n)t="Posição final da partida.";else{const r=R[k],g=gr(r.l),s=st[k],w=(s.t=="w"?r.bv:-r.bv)/100;
+t="Lance "+(k/2+1|0)+" ("+(s.t=="w"?"brancas":"pretas")+"): "+nt(s,M[k])+" — "+LB[g][0]+".\n"+(g>1?"Perdeu cerca de "+(r.l/100).toFixed(1)+" peão(ões) de vantagem. Melhor era "+nt(s,r.bm)+" (marcado em verde). ":g==1?"Quase tão bom quanto o melhor ("+nt(s,r.bm)+"). ":"Coincide com a sugestão do motor. ")+"Avaliação depois do melhor lance: "+(w>0?"+":"")+w.toFixed(1)+" (positivo = brancas melhor)."}
+$("at").textContent=t;$("ag").textContent=k+"/"+n;$("ap1").disabled=!k;$("aq1").disabled=k>=n;draw()}
+$("az").onclick=()=>{if($("mode").value==="online"&&!window.onlineCanAnalyze?.()){ $("st").textContent="Finalize a partida online antes de analisar.";return}analyze();if(AN){$("extras").hidden=true;$("onlinePanel").hidden=true;$("clockTop").hidden=true;$("clockBottom").hidden=true}};$("ap1").onclick=()=>vw(AK-1);$("aq1").onclick=()=>vw(AK+1);
+$("bk2").onclick=()=>{S=OS;last=OL;hint=null;AN=null;$("extras").hidden=false;$("an").style.display="none";$("ct").style.display="flex";draw();if($("mode").value==="online")window.onlineRestore?.();else maybeAI()};
+const PW={P:"peão",N:"cavalo",B:"bispo",R:"torre",Q:"dama",K:"rei"},VAL={P:1,N:3,B:3,R:5,Q:9},ar=k=>k=="R"||k=="Q"?"a ":"o ";
+function ex(s,m,q){const p=s.b[m.f][1],c=s.b[m.t],n=ap(s,m);let t=m.cs?"Roque: o rei vai para "+SQ(m.t)+" e a torre pula para o outro lado dele. ":ar(p).toUpperCase()+PW[p]+" vai de "+SQ(m.f)+" para "+SQ(m.t)+". ";
+if(c)t+="Captura "+ar(c[1])+PW[c[1]]+" adversári"+(ar(c[1])=="a "?"a":"o")+" (vale "+VAL[c[1]]+"). ";
+if(m.e)t+="Captura o peão adversário en passant. ";if(m.p)t+="O peão é promovido a "+PW[m.p]+". ";
+const ml=legal(n).length;if(inChk(n))t+=ml?"Dá xeque: o rei adversário precisa se defender. ":"É xeque-mate! ";else if(!ml)t+="Afogamento: empate. ";
+const a=gen({...n,t:s.t,ep:-1}).filter(y=>y.f==m.t&&n.b[y.t]&&n.b[y.t][1]!="K").map(y=>PW[n.b[y.t][1]]+" em "+SQ(y.t));
+if(a.length)t+="Agora ataca: "+a.join(", ")+". ";
+if(!q&&p!="K"&&att(n.b,m.t,n.t))t+=att(n.b,m.t,s.t)?"A casa é atacada, mas a peça está protegida. ":"Atenção: a peça pode ser capturada e está sem proteção. ";return t.trim()}
+function lclick(i){const x=LS,n=LN,L=x[3].length,us=$("us").value,q=S.b[i],ex0=n<L?mv(S,x[3][n].split("|")[0]):null;
+if(ex0&&us!="x"&&S.t!=us)return;
+const ms=sel>=0?tg.filter(m=>m.t==i):[];
+if(ms.length){const m=ex0&&ms.find(y=>y.p==ex0.p)||ms[0];
+if(ex0){if(m.f==ex0.f&&m.t==ex0.t&&m.p==ex0.p)return step(n+1);
+const t="✗ Esse não é o lance da lição ("+nt(S,m)+"): "+ex(S,m)+"\n\n"+TXB;hint=ex0;sel=-1;tg=[];draw();$("tx").textContent=t;return}
+if(L){$("tx").textContent="Lição concluída! Toque em Reiniciar para repetir.";return}
+const t=nt(S,m)+": "+ex(S,m),t0=S.t,nn=ap(S,m);nn.t=t0;S=nn;last=m;sel=-1;tg=[];hint=null;draw();$("tx").textContent=t;return}
+if(q&&q[0]==S.t){sel=i;tg=legal(S).filter(m=>m.f==i&&!(S.b[m.t]&&S.b[m.t][1]=="K"));if(!L)$("tx").textContent=PW[q[1]][0].toUpperCase()+PW[q[1]].slice(1)+" em "+SQ(i)+": "+tg.length+" casas possíveis (os pontos). Toque em uma para mover."}else{sel=-1;tg=[]}draw()}
+$("hn").onclick=()=>{if(!LS||LN>=LS[3].length)return;hint=mv(S,LS[3][LN].split("|")[0]);sel=hint.f;tg=[hint];draw();$("tx").textContent="Dica: "+nt(S,hint)+" (marcado em verde). Toque no ponto para jogar.\n\n"+TXB};
+$('courseBack').onclick=()=>lrn(0);$('practice').onclick=()=>{const i=LL.findIndex(x=>x[0]==='Garfo de cavalo');$('ls').value=i;$('ls').onchange()};$('finishLesson').onclick=()=>{if(!LS||LS[3].length&&LN<LS[3].length)return;completed[LS[0]]=true;try{localStorage.setItem('xadrez-course-v21',JSON.stringify(completed))}catch{};const i=LL.indexOf(LS);if(i+1<LL.length){$('ls').value=i+1;$('ls').onchange()}else courseUI()};
+let TXB="";$("rs").onclick=()=>step(0);$("us").onchange=()=>step(0);
+reset();
+</script>
+<script src="engine.js"></script>
+<script type="module" src="online.js"></script>
+<script>if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
+</body>
+</html>

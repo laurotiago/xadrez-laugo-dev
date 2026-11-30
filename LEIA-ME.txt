@@ -1,0 +1,11 @@
+XADREZ LAUGO 2.2 — atualização incremental
+
+1. Guarde uma cópia das regras atuais do Realtime Database.
+2. No Firebase > Realtime Database > Regras, substitua o conteúdo pelo arquivo database.rules.json e clique em Publicar. O arquivo mantém as regras de rooms (versão anterior) e acrescenta roomsV22.
+3. No GitHub, substitua index.html, online.js e sw.js na raiz do repositório. Não altere firebase-config.js nem os demais arquivos. Não é necessário publicar database.rules.json no GitHub.
+4. Abra o site após o deploy, atualize e crie uma NOVA sala. Ambos precisam usar a versão 2.2. Convites da versão anterior não funcionam na nova versão.
+5. Selecione Sem relógio, 3, 5, 10 ou 15 minutos por jogador antes de criar. O relógio começa quando o segundo jogador entra. Não há incremento. Revanche usa as mesmas cores e tempo; ambos devem aceitar.
+6. Desistir encerra a partida. Analisar partida funciona após o encerramento se houver pelo menos um lance. A análise usa o motor local original, não Stockfish. Para conservar a análise da partida, faça-a antes da revanche; não há arquivo histórico permanente.
+7. Teste em janela normal e anônima: criar, entrar, fazer lances, desistir, analisar, voltar, pedir/aceitar novo jogo e testar fim do tempo.
+
+Limites: relógio usa estimativa do horário do servidor e tolerância de 3 segundos nas regras; não é relógio de competição. Não há adjudicação completa de empate por material insuficiente na queda de tempo, nem validação integral de legalidade no servidor. Ao desistir, os relógios exibem o último saldo gravado. Testes de sintaxe feitos; regras não executadas no emulador e partida real não testada.

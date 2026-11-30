@@ -57,7 +57,7 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--sel)}
 </div>
 <div id="extras"><button id="onlineOpen">Jogar com amigo</button><button id="engineToggle">Motor: Stockfish</button><button id="saveGame">Exportar lances</button><p id="engineStatus">Stockfish será carregado ao jogar; motor local disponível como reserva.</p></div>
 <div id="onlinePanel" hidden><strong>Sala privada</strong><p id="onlineStatus">Crie uma sala ou entre com um código.</p><input id="roomCode" placeholder="Código da sala" maxlength="24"><label id="timeLabel">Tempo por jogador <select id="roomTime"><option value="0">Sem relógio</option><option value="3">3 min · Blitz</option><option value="5">5 min · Blitz</option><option value="10" selected>10 min · Rápida</option><option value="15">15 min · Rápida</option></select></label><button id="createRoom">Criar sala</button><button id="joinRoom">Entrar</button><button id="copyRoom">Copiar convite</button><button id="leaveRoom">Sair</button><div id="onlineActions" hidden><button id="resignRoom">Desistir</button><button id="rematchRoom">Novo jogo na sala</button><p id="gameResult"></p></div></div><div id="ln"><div id="courseNav"><button id="courseBack">Voltar ao jogo</button><button id="practice">Treinar táticas</button></div><p id="courseStats"></p><progress id="courseProgress" value="0" max="1"></progress><h2 id="lessonTitle"></h2><p id="lessonIntro"></p><select id="ls" aria-label="Lição"></select><select id="us" aria-label="Lado"><option value="x">Eu faço todos os lances</option><option value="w">Eu jogo de brancas</option><option value="b">Eu jogo de pretas</option></select><p id="lessonFeedback" aria-live="polite"></p><p id="tx" aria-live="polite"></p><p id="dt"></p><div class="r"><button id="pv">◀ Anterior</button><span id="pg"></span><button id="nx">Mostrar lance ▶</button><button id="hn">Dica</button><button id="rs">Reiniciar</button><button id="finishLesson">Concluir / próxima</button><button id="lb">Voltar ao jogo</button></div></div>
-<div id="an"><p id="as"></p><div id="al"></div><p id="at"></p><div class="r"><button id="ap1">◀</button><span id="ag"></span><button id="aq1">▶</button><button id="bk2">Voltar à partida</button></div></div>
+<div id="an"><p id="as"></p><div id="al"></div><p id="at"></p><button id="showBest" type="button" hidden>Ver melhor lance</button><div class="r"><button id="ap1">◀</button><span id="ag"></span><button id="aq1">▶</button><button id="bk2">Voltar à partida</button></div></div>
 </div></div><div id="pr"><div></div></div>
 <script>
 const U={K:"♚",Q:"♛",R:"♜",B:"♝",N:"♞",P:"♟"},V={P:100,N:320,B:330,R:500,Q:900,K:0};
@@ -213,24 +213,47 @@ const DET={
 let hint=null,AN=null,AK=0,OS,OL;
 const SQ=i=>"abcdefgh"[i&7]+(8-(i>>3)),PN={K:"R",Q:"D",R:"T",B:"B",N:"C"};
 const nt=(s,m)=>{const p=s.b[m.f][1];if(p=="K"&&m.cs)return m.cs==1?"O-O":"O-O-O";return(p=="P"?"":PN[p])+SQ(m.f)+(s.b[m.t]||m.e?"x":"-")+SQ(m.t)+(m.p?"="+PN[m.p]:"")};
-const LB=[["Melhor lance","✓"],["Bom lance",""],["Imprecisão","?!"],["Erro","?"],["Erro grave","??"]],gr=l=>l<10?0:l<30?1:l<80?2:l<200?3:4;
+const sameMove=(a,b)=>a.f===b.f&&a.t===b.t&&a.p===b.p;
+const LB=[["Melhor lance","✓"],["Bom lance",""],["Imprecisão","?!"],["Erro","?"],["Erro grave","??"]],gr=({bm,l},played)=>sameMove(bm,played)?0:l<30?1:l<80?2:l<200?3:4;
 function analyze(){if(!H.length){$("st").textContent="Jogue alguns lances antes de analisar.";return}
 tok++;OS=S;OL=last;const st=H.map(h=>h.s).concat(S),M=H.slice(1).map(h=>h.l).concat([last]),R=[];let k=0;AN={st,mv:M,R};
-$("ct").style.display="none";$("an").style.display="block";$("al").innerHTML="";$("at").textContent="";$("ag").textContent="";$("ap1").disabled=$("aq1").disabled=true;
+$("ct").style.display="none";$("an").style.display="block";$("al").innerHTML="";$("at").textContent="";$("showBest").hidden=true;$("ag").textContent="";$("ap1").disabled=$("aq1").disabled=true;
 const analysisRun=AN;(function nx(){if(AN!==analysisRun)return;$("as").textContent="Analisando… "+Math.round(100*k/M.length)+"%";if(k>=M.length){fin();return}
 const s=st[k],pm=M[k];let bv=-1e9,bm=null,pv=0;
 for(const m of legal(s)){const v=Math.max(-2000,Math.min(2000,-nm(ap(s,m),2,-1e6,1e6)));if(v>bv){bv=v;bm=m}if(m.f==pm.f&&m.t==pm.t&&m.p==pm.p)pv=v}
 R.push({bm,bv,l:bv-pv});k++;setTimeout(nx,0)})()}
 function fin(){const c={w:[0,0,0],b:[0,0,0]},sm={w:0,b:0},n={w:0,b:0};
-AN.R.forEach((r,k)=>{const t=AN.st[k].t,g=gr(r.l);n[t]++;sm[t]+=Math.min(r.l,500);if(g>1)c[t][g-2]++});
+AN.R.forEach((r,k)=>{const t=AN.st[k].t,g=gr(r,AN.mv[k]);n[t]++;sm[t]+=Math.min(r.l,500);if(g>1)c[t][g-2]++});
 const f=t=>n[t]?Math.round(100*Math.exp(-sm[t]/n[t]/120))+"% de precisão · "+c[t][0]+" imprecisões, "+c[t][1]+" erros, "+c[t][2]+" erros graves":"sem lances";
 $("as").textContent="Brancas: "+f("w")+"\nPretas: "+f("b");
-AN.R.forEach((r,k)=>{const g=gr(r.l),b=document.createElement("button");b.textContent=(k%2?"":(k/2+1)+". ")+nt(AN.st[k],AN.mv[k])+LB[g][1];if(g>1)b.className="m"+(g-1);b.onclick=()=>vw(k);$("al").appendChild(b)});vw(0)}
-function vw(k){const{st,mv:M,R}=AN,n=M.length;AK=k;S=st[k];last=k?M[k-1]:null;hint=k<n?R[k].bm:null;
-[...$("al").children].forEach((e,j)=>e.classList.toggle("cu",j==k));let t;
-if(k>=n)t="Posição final da partida.";else{const r=R[k],g=gr(r.l),s=st[k],w=(s.t=="w"?r.bv:-r.bv)/100;
-t="Lance "+(k/2+1|0)+" ("+(s.t=="w"?"brancas":"pretas")+"): "+nt(s,M[k])+" — "+LB[g][0]+".\n"+(g>1?"Perdeu cerca de "+(r.l/100).toFixed(1)+" peão(ões) de vantagem. Melhor era "+nt(s,r.bm)+" (marcado em verde). ":g==1?"Quase tão bom quanto o melhor ("+nt(s,r.bm)+"). ":"Coincide com a sugestão do motor. ")+"Avaliação depois do melhor lance: "+(w>0?"+":"")+w.toFixed(1)+" (positivo = brancas melhor)."}
-$("at").textContent=t;$("ag").textContent=k+"/"+n;$("ap1").disabled=!k;$("aq1").disabled=k>=n;draw()}
+AN.R.forEach((r,k)=>{const g=gr(r,AN.mv[k]),b=document.createElement("button");b.textContent=(k%2?"":(k/2+1)+". ")+nt(AN.st[k],AN.mv[k])+LB[g][1];if(g>1)b.className="m"+(g-1);b.onclick=()=>vw(k+1);$("al").appendChild(b)});vw(0)}
+function vw(k,showBest=false){
+ const {st,mv:M,R}=AN,n=M.length;
+ AK=k;
+ const played=M[k-1],r=R[k-1],before=st[k-1];
+ const hasAlternative=played&&!sameMove(r.bm,played);
+ S=showBest?before:st[k];
+ last=showBest?null:played??null;
+ hint=showBest?r.bm:null;
+ [...$("al").children].forEach((e,j)=>e.classList.toggle("cu",j===k-1));
+ let t="Posição inicial da partida.";
+ if(played){
+  const color=before.t==="w"?"brancas":"pretas";
+  t="Lance "+Math.ceil(k/2)+" ("+color+"): "+nt(before,played)+" — "+LB[gr(r,played)][0]+".";
+  if(showBest){
+   const score=(before.t==="w"?r.bv:-r.bv)/100;
+   t+="\nMelhor lance do motor: "+nt(before,r.bm)+". Avaliação após a sugestão: "+(score>0?"+":"")+score.toFixed(1)+".";
+  }
+ }
+ $("at").textContent=t;
+ $("showBest").hidden=!hasAlternative;
+ $("showBest").textContent=showBest?"Ver lance jogado":"Ver melhor lance";
+ $("ag").textContent=k+"/"+n;
+ $("ap1").disabled=k===0;
+ $("aq1").disabled=k===n;
+ draw();
+}
+$("showBest").onclick=()=>vw(AK,!hint);
 $("az").onclick=()=>{if($("mode").value==="online"&&!window.onlineCanAnalyze?.()){ $("st").textContent="Finalize a partida online antes de analisar.";return}analyze();if(AN){$("extras").hidden=true;$("onlinePanel").hidden=true;$("clockTop").hidden=true;$("clockBottom").hidden=true}};$("ap1").onclick=()=>vw(AK-1);$("aq1").onclick=()=>vw(AK+1);
 $("bk2").onclick=()=>{S=OS;last=OL;hint=null;AN=null;$("extras").hidden=false;$("an").style.display="none";$("ct").style.display="flex";draw();if($("mode").value==="online")window.onlineRestore?.();else maybeAI()};
 const PW={P:"peão",N:"cavalo",B:"bispo",R:"torre",Q:"dama",K:"rei"},VAL={P:1,N:3,B:3,R:5,Q:9},ar=k=>k=="R"||k=="Q"?"a ":"o ";

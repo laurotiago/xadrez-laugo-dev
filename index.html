@@ -56,7 +56,7 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--sel)}
 <button id="nw">Novo jogo</button><button id="un">Desfazer</button><button id="fl">Girar</button><button id="ab">Aprender</button><button id="az">Analisar partida</button>
 </div>
 <div id="extras"><button id="onlineOpen">Jogar com amigo</button><button id="engineToggle">Motor: Stockfish</button><button id="saveGame">Exportar lances</button><p id="engineStatus">Stockfish será carregado ao jogar; motor local disponível como reserva.</p></div>
-<div id="onlinePanel" hidden><strong>Sala privada</strong><p id="onlineStatus">Crie uma sala ou entre com um código.</p><input id="roomCode" placeholder="Código da sala" maxlength="24"><label id="timeLabel">Tempo por jogador <select id="roomTime"><option value="0">Sem relógio</option><option value="3">3 min · Blitz</option><option value="5">5 min · Blitz</option><option value="10" selected>10 min · Rápida</option><option value="15">15 min · Rápida</option></select></label><button id="createRoom">Criar sala</button><button id="joinRoom">Entrar</button><button id="copyRoom">Copiar convite</button><button id="leaveRoom">Sair</button><div id="onlineActions" hidden><button id="resignRoom">Desistir</button><button id="rematchRoom">Novo jogo na sala</button><p id="gameResult"></p></div></div><div id="ln"><div id="courseNav"><button id="courseBack">Voltar ao jogo</button><button id="practice" aria-pressed="false">Treinar táticas</button></div><h2>Academia de Xadrez</h2><p id="courseStats"></p><progress id="courseProgress" value="0" max="1"></progress><h2 id="lessonTitle"></h2><p id="lessonIntro"></p><details id="lessonTheory" hidden><summary>Entenda a posição</summary><p id="theoryText"></p></details><fieldset style="min-width:0;margin:12px 0" id="lessonCheck" hidden><legend>Teste de compreensão</legend><p id="checkQuestion"></p><div id="checkOptions"></div><p id="checkFeedback" aria-live="polite"></p></fieldset><select id="ls" aria-label="Lição"></select><select id="us" aria-label="Lado"><option value="x">Eu faço todos os lances</option><option value="w">Eu jogo de brancas</option><option value="b">Eu jogo de pretas</option></select><p id="lessonFeedback" aria-live="polite"></p><p id="tx" aria-live="polite"></p><p id="dt"></p><div class="r"><button id="pv">◀ Anterior</button><span id="pg"></span><button id="nx">Mostrar lance ▶</button><button id="hn">Dica</button><button id="rs">Reiniciar</button><button id="finishLesson">Concluir / próxima</button><button id="lb">Voltar ao jogo</button></div></div>
+<div id="onlinePanel" hidden><strong>Sala privada</strong><p id="onlineStatus">Crie uma sala ou entre com um código.</p><input id="roomCode" placeholder="Código da sala" maxlength="24"><label id="timeLabel">Tempo por jogador <select id="roomTime"><option value="0">Sem relógio</option><option value="3">3 min · Blitz</option><option value="5">5 min · Blitz</option><option value="10" selected>10 min · Rápida</option><option value="15">15 min · Rápida</option></select></label><button id="createRoom">Criar sala</button><button id="joinRoom">Entrar</button><button id="copyRoom">Copiar convite</button><button id="leaveRoom">Sair</button><div id="onlineActions" hidden><button id="resignRoom">Desistir</button><button id="rematchRoom">Novo jogo na sala</button><p id="gameResult"></p></div></div><div id="ln"><div id="courseNav"><button id="courseBack">Voltar ao jogo</button><button id="practice" aria-pressed="false">Treinar táticas</button></div><h2>Academia de Xadrez</h2><button id="guidedToggle" type="button">Aula guiada · Mate do corredor</button><section id="guidedLesson" hidden><h3 id="guidedTitle"></h3><p id="guidedPrompt"></p><p id="guidedFeedback" aria-live="polite"></p><div class="r"><button id="guidedHint" type="button">Pedir dica</button><button id="guidedNext" type="button" disabled>Próxima etapa</button></div></section><div id="standardLessons"><p id="courseStats"></p><progress id="courseProgress" value="0" max="1"></progress><h2 id="lessonTitle"></h2><p id="lessonIntro"></p><details id="lessonTheory" hidden><summary>Entenda a posição</summary><p id="theoryText"></p></details><fieldset style="min-width:0;margin:12px 0" id="lessonCheck" hidden><legend>Teste de compreensão</legend><p id="checkQuestion"></p><div id="checkOptions"></div><p id="checkFeedback" aria-live="polite"></p></fieldset><select id="ls" aria-label="Lição"></select><select id="us" aria-label="Lado"><option value="x">Eu faço todos os lances</option><option value="w">Eu jogo de brancas</option><option value="b">Eu jogo de pretas</option></select><p id="lessonFeedback" aria-live="polite"></p><p id="tx" aria-live="polite"></p><p id="dt"></p><div class="r"><button id="pv">◀ Anterior</button><span id="pg"></span><button id="nx">Mostrar lance ▶</button><button id="hn">Dica</button><button id="rs">Reiniciar</button><button id="finishLesson">Concluir / próxima</button><button id="lb">Voltar ao jogo</button></div></div></div>
 <div id="an"><p id="as"></p><div id="al"></div><p id="at"></p><div id="reviewEval" hidden><meter id="reviewBalance" min="-5" max="5" value="0" aria-label="Vantagem das brancas em peões"></meter> <span id="reviewScore"></span><canvas id="reviewGraph" width="360" height="84" style="display:block;width:100%;height:84px" role="img" aria-label="Evolução da vantagem ao longo da partida"></canvas></div><button id="showBest" type="button" hidden>Ver melhor lance</button><div class="r"><button id="ap1">◀</button><span id="ag"></span><button id="aq1">▶</button><button id="bk2">Voltar à partida</button></div></div>
 </div></div><div id="pr"><div></div></div>
 <script>
@@ -245,8 +245,8 @@ function step(n,solvedMove=null){const x=LS;n=Math.max(0,Math.min(n,x[3].length)
 $("dt").textContent=tacticsMode?"":DET[x[0]]||"";$("pg").textContent=n+"/"+x[3].length;$("pv").disabled=!n;$("nx").disabled=n>=x[3].length;
 const L=x[3].length,us=$("us").value,wait=n<L&&us!="x"&&S.t!=us;
 $("st").textContent=!L?"Toque numa peça e mova: eu explico cada lance.":n>=L?"Lição concluída! Toque em Reiniciar para repetir.":wait?"Vez do adversário…":"Sua vez ("+(S.t=="w"?"brancas":"pretas")+"): faça o lance da lição ou toque em Dica.";
-courseUI();$("lessonFeedback").textContent=n===L&&L?"Muito bem! Conclua a lição para registrar seu progresso.":"";if(wait)setTimeout(()=>{if(LS===x&&LN===n)step(n+1)},900)}
-let savedGame=null;function lrn(on){if(on){savedGame={S,H,last,flip};window.onlineLeave?.();$("onlinePanel").hidden=true;$("extras").hidden=true;}else{setTacticsMode(false);checkLesson=null;$("extras").hidden=false;}$("ln").style.display=on?"block":"none";$("ct").style.display=on?"none":"flex";if(on){tok++;flip=false;LS=LL[$("ls").value];step(0)}else{LS=null;tok++;if(savedGame){({S,H,last,flip}=savedGame);savedGame=null;sel=-1;tg=[];hint=null;draw();maybeAI()}else reset()}}
+courseUI();$("lessonFeedback").textContent=n===L&&L?"Muito bem! Conclua a lição para registrar seu progresso.":"";if(wait)setTimeout(()=>{if(!guidedActive&&LS===x&&LN===n)step(n+1)},900)}
+let savedGame=null;function lrn(on){if(on){savedGame={S,H,last,flip};window.onlineLeave?.();$("onlinePanel").hidden=true;$("extras").hidden=true;}else{guidedActive=false;showGuidedPanel(false);setTacticsMode(false);checkLesson=null;$("extras").hidden=false;}$("ln").style.display=on?"block":"none";$("ct").style.display=on?"none":"flex";if(on){tok++;flip=false;LS=LL[$("ls").value];step(0)}else{LS=null;tok++;if(savedGame){({S,H,last,flip}=savedGame);savedGame=null;sel=-1;tg=[];hint=null;draw();maybeAI()}else reset()}}
 $("ls").onchange=()=>{LS=LL[$("ls").value];step(0)};$("pv").onclick=()=>step(Math.max(0,LN-($("us").value=="x"?1:2)));$("nx").onclick=()=>step(LN+1);$("lb").onclick=()=>lrn(0);$("ab").onclick=()=>{if($("mode").value!=="online")lrn(1)};
 function qs(s,a,B,q){const v=ev(s);if(v>=B)return B;if(v>a)a=v;if(!q)return a;for(const m of gen(s)){if(!s.b[m.t]&&!m.e)continue;const n=ap(s,m);if(att(n.b,n.b.indexOf(s.t+"K"),n.t))continue;const x=-qs(n,-B,-a,q-1);if(x>=B)return B;if(x>a)a=x}return a}
 const DET={
@@ -412,7 +412,8 @@ const ml=legal(n).length;if(inChk(n))t+=ml?"Dá xeque: o rei adversário precisa
 const a=gen({...n,t:s.t,ep:-1}).filter(y=>y.f==m.t&&n.b[y.t]&&n.b[y.t][1]!="K").map(y=>PW[n.b[y.t][1]]+" em "+SQ(y.t));
 if(a.length)t+="Agora ataca: "+a.join(", ")+". ";
 if(!q&&p!="K"&&att(n.b,m.t,n.t))t+=att(n.b,m.t,s.t)?"A casa é atacada, mas a peça está protegida. ":"Atenção: a peça pode ser capturada e está sem proteção. ";return t.trim()}
-function lclick(i){const x=LS,n=LN,L=x[3].length,us=$("us").value,q=S.b[i],ex0=n<L?mv(S,x[3][n].split("|")[0]):null;
+function lclick(i){if(guidedActive)return guidedClick(i);
+const x=LS,n=LN,L=x[3].length,us=$("us").value,q=S.b[i],ex0=n<L?mv(S,x[3][n].split("|")[0]):null;
 if(ex0&&us!="x"&&S.t!=us)return;
 const ms=sel>=0?tg.filter(m=>m.t==i):[];
 if(ms.length){const m=ex0&&ms.find(y=>y.p==ex0.p)||ms[0];
@@ -445,11 +446,117 @@ function setTacticsMode(enabled){
 }
 $("courseBack").onclick=()=>lrn(0);
 $("practice").onclick=()=>{
+ if(guidedActive)endGuidedLesson();
  setTacticsMode(!tacticsMode);
  if(tacticsMode)$("ls").value=LL.indexOf(D.find(([group])=>group===tacticsGroup)[1][0]);
  $("ls").onchange();
 };
 $('finishLesson').onclick=()=>{if(!LS||$('finishLesson').disabled)return;completed[LS[0]]=true;try{localStorage.setItem('xadrez-course-v21',JSON.stringify(completed))}catch{};const lessons=tacticsMode?D.find(([group])=>group===tacticsGroup)[1]:LL;const next=lessons[lessons.indexOf(LS)+1];if(next){$('ls').value=LL.indexOf(next);$('ls').onchange()}else courseUI()};
+const guidedStages=[
+ {
+  title:"1 de 3 · Encontre o mate",
+  position:"6k1/5ppp/8/8/8/8/8/4R1K1 w",
+  prompt:"As brancas jogam. Observe as casas em volta do rei preto. Quais estão ocupadas pelos próprios peões? Agora procure um xeque que controle a oitava fileira.",
+  hints:["O rei só pode escapar para uma casa vizinha. Os peões em f7, g7 e h7 fecham a saída pela sétima fileira.","Leve a torre à oitava fileira pela coluna e."],
+  success:"A torre controla f8 e h8. Os peões ocupam f7, g7 e h7, e nenhuma peça preta pode capturar a torre ou bloquear o xeque."
+ },
+ {
+  title:"2 de 3 · Compare duas posições",
+  position:"6k1/5pp1/7p/8/8/8/8/4R1K1 w",
+  prompt:"Agora o peão de h7 está em h6. Repita o xeque da etapa anterior e observe como as pretas escapam.",
+  hints:["Compare a casa h7 com a posição anterior.","Jogue a torre de e1 para e8. Observe o que acontece com o rei."],
+  move:"e1e8",
+  reply:"g8h7",
+  success:"As pretas jogaram Rh7. O xeque da torre ainda controla a oitava fileira, mas h7 ficou livre. Antes de anunciar mate, procure casas de fuga, capturas da peça que dá xeque e bloqueios."
+ },
+ {
+  title:"3 de 3 · Aplique a ideia com as pretas",
+  position:"r5k1/8/8/8/8/8/5PPP/6K1 b",
+  prompt:"As pretas jogam. A torre mudou de lado e o rei a atacar está em g1. Encontre o mate e confira se o rei tem uma saída pela segunda fileira.",
+  hints:["Os peões brancos bloqueiam f2, g2 e h2.","Procure um xeque de torre pela primeira fileira."],
+  success:"A torre fecha a primeira fileira e os peões brancos bloqueiam a fuga. Você reconheceu o mesmo padrão com as cores invertidas."
+ }
+];
+let guidedActive=false,guidedStage=0,guidedHintIndex=0,guidedSolved=false;
+
+function showGuidedPanel(enabled){
+ $("guidedLesson").hidden=!enabled;
+ $("standardLessons").hidden=enabled;
+ $("guidedToggle").textContent=enabled?"Voltar à lista de lições":"Aula guiada · Mate do corredor";
+}
+function endGuidedLesson(){
+ guidedActive=false;
+ showGuidedPanel(false);
+ step(0);
+}
+function openGuidedStage(index){
+ guidedStage=index;
+ guidedHintIndex=0;
+ guidedSolved=false;
+ const stage=guidedStages[index];
+ S=fen(stage.position);
+ last=null;sel=-1;tg=[];hint=null;
+ $("guidedTitle").textContent=stage.title;
+ $("guidedPrompt").textContent=stage.prompt;
+ $("guidedFeedback").textContent="";
+ $("guidedHint").disabled=false;
+ $("guidedNext").disabled=true;
+ $("guidedNext").textContent=index+1===guidedStages.length?"Concluir aula":"Próxima etapa";
+ $("st").textContent=S.t==="w"?"Brancas jogam":"Pretas jogam";
+ draw();
+}
+function guidedClick(square){
+ if(guidedSolved)return;
+ const stage=guidedStages[guidedStage];
+ const move=tg.find(candidate=>candidate.t===square);
+ if(!move){
+  sel=S.b[square]?.[0]===S.t?square:-1;
+  tg=sel<0?[]:legal(S).filter(candidate=>candidate.f===sel);
+  draw();
+  return;
+ }
+ const next=ap(S,move);
+ const check=inChk(next);
+ const replies=legal(next);
+ const solved=stage.move?sameMove(move,mv(S,stage.move)):check&&!replies.length;
+ sel=-1;tg=[];
+ if(!solved){
+  const escape=replies.find(reply=>next.b[reply.f]?.[1]==="K");
+  const feedback=stage.move?"Para comparar as duas posições, repita o xeque da primeira etapa.":!check?"Esse lance não dá xeque. Procure uma casa de onde a torre ataque o rei.":escape?"É xeque, mas o rei pode escapar para "+SQ(escape.t)+".":"É xeque, mas as peças podem responder com "+nt(next,replies[0])+".";
+  $("guidedFeedback").textContent=feedback;
+  draw();
+  return;
+ }
+ S=next;last=move;
+ if(stage.reply){
+  last=mv(S,stage.reply);
+  S=ap(S,last);
+ }
+ guidedSolved=true;
+ $("guidedFeedback").textContent=stage.success;
+ $("guidedHint").disabled=true;
+ $("guidedNext").disabled=false;
+ $("st").textContent=stage.reply?"O rei encontrou uma saída":"Xeque-mate";
+ draw();
+}
+$("guidedToggle").onclick=()=>{
+ if(guidedActive){endGuidedLesson();return}
+ setTacticsMode(false);
+ guidedActive=true;
+ showGuidedPanel(true);
+ openGuidedStage(0);
+};
+$("guidedHint").onclick=()=>{
+ const hints=guidedStages[guidedStage].hints;
+ $("guidedFeedback").textContent=hints[guidedHintIndex];
+ guidedHintIndex=Math.min(guidedHintIndex+1,hints.length-1);
+};
+$("guidedNext").onclick=()=>{
+ if(!guidedSolved)return;
+ if(guidedStage+1<guidedStages.length){openGuidedStage(guidedStage+1);return}
+ $("guidedFeedback").textContent="Aula concluída. Antes de chamar um lance de mate, verifique fuga, captura e bloqueio.";
+ $("guidedNext").disabled=true;
+};
 let TXB="";$("rs").onclick=()=>step(0);$("us").onchange=()=>step(0);
 reset();
 </script>

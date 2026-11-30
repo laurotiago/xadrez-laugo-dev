@@ -2,7 +2,7 @@ import {config} from './firebase-config.js';
 let db,uid,api,room='',color='',stop=null,offsetStop=null,busy=false,entering=false,current=null,offset=0,epoch=0,terminal='',connected=false,connStop=null;
 const status=t=>$('onlineStatus').textContent=t, now=()=>Date.now()+offset;
 async function connect(){if(db)return;const base='https://www.gstatic.com/firebasejs/10.14.1/';const [a,b,c]=await Promise.all([import(base+'firebase-app.js'),import(base+'firebase-auth.js'),import(base+'firebase-database.js')]);const app=a.initializeApp(config),auth=b.getAuth(app);await auth.authStateReady();uid=(auth.currentUser|| (await b.signInAnonymously(auth)).user).uid;db=c.getDatabase(app);api=c;offsetStop=c.onValue(c.ref(db,'.info/serverTimeOffset'),s=>offset=s.val()||0);connStop=c.onValue(c.ref(db,'.info/connected'),s=>{connected=s.val()===true;ui()});}
-const roomRef=code=>api.ref(db,'roomsV22/'+code);
+const roomRef=code=>api.ref(db,'rooms_dev/'+code);
 const sideAt=r=>r.count%2?'b':'w', player=(r,c)=>c==='w'?r.white:r.black;
 function remaining(r,c){if(!r)return 0;const base=r[c+'ms'];return Math.max(0,base-(r.limit&&r.black&&!r.result&&!terminal&&sideAt(r)===c?Math.max(0,now()-r.started):0))}
 function leave(){epoch++;stop?.();stop=null;room='';color='';current=null;terminal='';busy=false;status('Fora da sala.');$('onlinePanel').hidden=true;ui();}window.onlineLeave=leave;

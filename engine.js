@@ -12,9 +12,42 @@
     const FILE = 'stockfish-19-lite-single.js';
 
     const LEVELS = {
-        1: { skill: 3, depth: 3 },
-        2: { skill: 10, depth: 7 },
-        3: { skill: 20, depth: 12 }
+        "600": {
+            "skill": 0,
+            "depth": 2
+        },
+        "800": {
+            "skill": 2,
+            "depth": 3
+        },
+        "1000": {
+            "skill": 5,
+            "depth": 4
+        },
+        "1400": {
+            "elo": 1400,
+            "depth": 16
+        },
+        "1600": {
+            "elo": 1600,
+            "depth": 16
+        },
+        "1800": {
+            "elo": 1800,
+            "depth": 16
+        },
+        "2000": {
+            "elo": 2000,
+            "depth": 16
+        },
+        "2400": {
+            "elo": 2400,
+            "depth": 16
+        },
+        "max": {
+            "skill": 20,
+            "depth": 14
+        }
     };
 
     let worker = null;
@@ -265,10 +298,10 @@
 
         phase = 'waiting';
 
-        worker.postMessage(
-            'setoption name Skill Level value ' +
-            job.level.skill
-        );
+        const { elo, skill } = job.level;
+        worker.postMessage('setoption name UCI_LimitStrength value ' + Boolean(elo));
+        if (elo) worker.postMessage('setoption name UCI_Elo value ' + elo);
+        else worker.postMessage('setoption name Skill Level value ' + skill);
 
         worker.postMessage('isready');
     }
@@ -352,8 +385,7 @@
         const current = {
             token: token,
             fen: positionFen(S),
-            level: LEVELS[+$('lvl').value] ||
-                   LEVELS[2]
+            level: LEVELS[$('lvl').value] || LEVELS[1400]
         };
 
         if (!isCurrent(current)) {

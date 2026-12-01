@@ -1145,15 +1145,57 @@ function renderMatchDetails(){
   const move=H[i+1]?.l??last;
   if(!move)continue;
   const piece=s.b[move.e?move.t+(s.t==="w"?8:-8):move.t];
-  if(piece){captured[s.t].push(U[piece]);material[s.t]+=VAL[piece[1]]??0}
+  if(piece){captured[s.t].push(piece);material[s.t]+=VAL[piece[1]]??0}
   if(move.p)material[s.t]+=(VAL[move.p]??1)-1;
   const item=document.createElement("li");
   item.textContent=(Math.floor(i/2)+1)+(s.t==="w"?". ":"… ")+nt(s,move);
   history.appendChild(item);
  }
  history.scrollTop=history.scrollHeight;
- const diff=material.w-material.b;
- $("captures").textContent="Brancas capturaram: "+(captured.w.join(" ")||"—")+" · Pretas capturaram: "+(captured.b.join(" ")||"—")+(diff?" · Material: "+(diff>0?"brancas":"pretas")+" +"+Math.abs(diff):" · Material igual");
+ renderCapturedPieces(captured,material.w-material.b);
+}
+function renderCapturedPieces(captured,difference){
+ const panel=$("captures");
+ panel.replaceChildren();
+ for(const [side,label] of [["w","Brancas"],["b","Pretas"]]){
+  const row=document.createElement("span");
+  row.className="capture-row";
+  const title=document.createElement("span");
+  title.className="capture-label";
+  title.textContent=label;
+  row.appendChild(title);
+  const icons=document.createElement("span");
+  icons.className="capture-icons";
+  const pieces=captured[side].slice().sort((a,b)=>VAL[b[1]]-VAL[a[1]]);
+  if(!pieces.length){
+   icons.textContent="—";
+   icons.setAttribute("aria-label","Nenhuma peça capturada");
+  }
+  for(const piece of pieces){
+   const icon=document.createElement("span");
+   icon.className="capture-piece "+(piece[0]==="w"?"pw":"pb");
+   icon.textContent=U[piece[1]]+"\uFE0E";
+   icon.title=PW[piece[1]]+(piece[0]==="w"?" (brancas)":" (pretas)");
+   icon.setAttribute("role","img");
+   icon.setAttribute("aria-label",icon.title);
+   icons.appendChild(icon);
+  }
+  row.appendChild(icons);
+  if((side==="w"?difference:-difference)>0){
+   const badge=document.createElement("strong");
+   badge.className="material-edge";
+   badge.textContent="+"+Math.abs(difference);
+   badge.setAttribute("aria-label","Vantagem de material de "+label.toLowerCase()+": "+Math.abs(difference)+" pontos");
+   row.appendChild(badge);
+  }
+  panel.appendChild(row);
+ }
+ if(difference===0){
+  const equal=document.createElement("span");
+  equal.className="material-even";
+  equal.textContent="Material igual";
+  panel.appendChild(equal);
+ }
 }
 function liveTrainingAvailable(){
  const mode=$("mode").value;

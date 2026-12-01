@@ -196,9 +196,9 @@ function step(n,solvedMove=null){const x=LS;n=Math.max(0,Math.min(n,x[3].length)
 $("dt").textContent=tacticsMode?"":DET[x[0]]||"";$("pg").textContent=n+"/"+x[3].length;$("pv").disabled=!n;$("nx").disabled=n>=x[3].length;
 const L=x[3].length,us=$("us").value,wait=n<L&&us!="x"&&S.t!=us;
 $("st").textContent=!L?"Toque numa peça e mova: eu explico cada lance.":n>=L?"Lição concluída! Toque em Reiniciar para repetir.":wait?"Vez do adversário…":"Sua vez ("+(S.t=="w"?"brancas":"pretas")+"): faça o lance da lição ou toque em Dica.";
-courseUI();$("lessonFeedback").textContent=n===L&&L?"Muito bem! Conclua a lição para registrar seu progresso.":"";if(wait)setTimeout(()=>{if(!guidedActive&&!openingActive&&LS===x&&LN===n)step(n+1)},900)}
-let savedGame=null;function lrn(on){if(on){savedGame={S,H,last,flip};window.onlineLeave?.();$("onlinePanel").hidden=true;$("extras").hidden=true;}else{guidedActive=false;openingActive=false;stopCoach();showGuidedPanel(false);setTacticsMode(false);checkLesson=null;$("extras").hidden=false;}$("ln").style.display=on?"block":"none";$("ct").style.display=on?"none":"flex";if(on){tok++;flip=false;LS=LL[$("ls").value];step(0)}else{LS=null;tok++;if(savedGame){({S,H,last,flip}=savedGame);savedGame=null;sel=-1;tg=[];hint=null;draw();maybeAI()}else reset()}}
-$("ls").onchange=()=>{LS=LL[$("ls").value];step(0)};$("pv").onclick=()=>step(Math.max(0,LN-($("us").value=="x"?1:2)));$("nx").onclick=()=>step(LN+1);$("lb").onclick=()=>lrn(0);$("ab").onclick=()=>{if($("mode").value!=="online")lrn(1)};
+courseUI();$("lessonFeedback").textContent=n===L&&L?"Muito bem! Conclua a lição para registrar seu progresso.":"";if(wait)setTimeout(()=>{if(studyView!=="theory"&&!guidedActive&&!openingActive&&LS===x&&LN===n)step(n+1)},900)}
+let savedGame=null;function lrn(on){if(on){savedGame={S,H,last,flip};window.onlineLeave?.();$("onlinePanel").hidden=true;$("extras").hidden=true;}else{$("workspace").classList.remove("study-reading");guidedActive=false;openingActive=false;stopCoach();showGuidedPanel(false);setTacticsMode(false);checkLesson=null;$("extras").hidden=false;}$("ln").style.display=on?"block":"none";$("ct").style.display=on?"none":"flex";if(on){tok++;flip=false;LS=LL[legacyLessonIndex];setStudyView("theory")}else{LS=null;tok++;if(savedGame){({S,H,last,flip}=savedGame);savedGame=null;sel=-1;tg=[];hint=null;draw();maybeAI()}else reset()}}
+$("ls").onchange=()=>{if(studyView==="lessons"&&!guidedActive&&!openingActive)legacyLessonIndex=Number($("ls").value);LS=LL[$("ls").value];step(0)};$("pv").onclick=()=>step(Math.max(0,LN-($("us").value=="x"?1:2)));$("nx").onclick=()=>step(LN+1);$("ab").onclick=()=>{if($("mode").value!=="online")lrn(1)};
 function qs(s,a,B,q){const v=ev(s);if(v>=B)return B;if(v>a)a=v;if(!q)return a;for(const m of gen(s)){if(!s.b[m.t]&&!m.e)continue;const n=ap(s,m);if(att(n.b,n.b.indexOf(s.t+"K"),n.t))continue;const x=-qs(n,-B,-a,q-1);if(x>=B)return B;if(x>a)a=x}return a}
 const DET={
 "Tabuleiro e valor das peças":"A casa inferior direita de cada jogador é sempre clara. Colunas vão de a a h e fileiras de 1 a 8, então cada casa tem nome (e4). Os valores são só um guia: um ataque ao rei ou um peão passado pode valer mais que material. Antes de cada lance, pergunte: o que meu oponente ameaça?",
@@ -365,7 +365,7 @@ const ml=legal(n).length;if(inChk(n))t+=ml?"Dá xeque: o rei adversário precisa
 const a=gen({...n,t:s.t,ep:-1}).filter(y=>y.f==m.t&&n.b[y.t]&&n.b[y.t][1]!="K").map(y=>PW[n.b[y.t][1]]+" em "+SQ(y.t));
 if(a.length)t+="Agora ataca: "+a.join(", ")+". ";
 if(!q&&p!="K"&&att(n.b,m.t,n.t))t+=att(n.b,m.t,s.t)?"A casa é atacada, mas a peça está protegida. ":"Atenção: a peça pode ser capturada e está sem proteção. ";return t.trim()}
-function lclick(i){if(openingActive)return openingClick(i);
+function lclick(i){if(studyView==="theory")return;if(openingActive)return openingClick(i);
 if(guidedActive)return guidedClick(i);
 const x=LS,n=LN,L=x[3].length,us=$("us").value,q=S.b[i],ex0=n<L?mv(S,x[3][n].split("|")[0]):null;
 if(ex0&&us!="x"&&S.t!=us)return;
@@ -389,8 +389,6 @@ $("hn").onclick=()=>{if(!LS||LN>=LS[3].length)return;hint=mv(S,LS[3][LN].split("
 
 function setTacticsMode(enabled){
  tacticsMode=enabled;
- $("practice").textContent=enabled?"Ver todas as lições":"Treinar táticas";
- $("practice").setAttribute("aria-pressed",String(enabled));
  $("us").hidden=$("nx").hidden=enabled;
  if(enabled)$("us").value="x";
  for(const group of $("ls").children){
@@ -399,12 +397,6 @@ function setTacticsMode(enabled){
  }
 }
 $("courseBack").onclick=()=>lrn(0);
-$("practice").onclick=()=>{
- if(guidedActive||openingActive)endGuidedLesson();
- setTacticsMode(!tacticsMode);
- if(tacticsMode)$("ls").value=LL.indexOf(D.find(([group])=>group===tacticsGroup)[1][0]);
- $("ls").onchange();
-};
 $('finishLesson').onclick=()=>{if(!LS||$('finishLesson').disabled)return;completed[LS[0]]=true;try{localStorage.setItem('xadrez-course-v21',JSON.stringify(completed))}catch{};const lessons=tacticsMode?D.find(([group])=>group===tacticsGroup)[1]:LL;const next=lessons[lessons.indexOf(LS)+1];if(next){$('ls').value=LL.indexOf(next);$('ls').onchange()}else courseUI()};
 const backRankStages=[
  {
@@ -725,14 +717,11 @@ let guidedActive=false,guidedStage=0,guidedHintIndex=0,guidedSolved=false;
 function showGuidedPanel(enabled){
  $("guidedLesson").hidden=!enabled;
  $("standardLessons").hidden=enabled||openingActive;
+ $("academyTopic").hidden=!enabled;
  $("openingLesson").hidden=!openingActive;
- $("openingToggle").textContent=openingActive?"Voltar às lições":"Explorar aberturas";
- $("guidedToggle").textContent=enabled?"Voltar às lições":"Iniciar aula guiada";
-}
-function endGuidedLesson(){
- guidedActive=false;openingActive=false;stopCoach();
- showGuidedPanel(false);
- step(0);
+ $("guidedToggle").setAttribute("aria-pressed",String(enabled));
+ $("demosToggle").setAttribute("aria-pressed",String(!enabled&&!openingActive));
+ $("openingToggle").setAttribute("aria-pressed",String(openingActive));
 }
 function openGuidedStage(index){
  guidedStage=index;
@@ -794,7 +783,7 @@ function guidedClick(square){
  draw();
 }
 $("guidedToggle").onclick=()=>{
- if(guidedActive){endGuidedLesson();return}
+ if(guidedActive)return;
  setTacticsMode(false);
  openingActive=false;
  guidedActive=true;
@@ -1102,7 +1091,7 @@ function openingClick(square){
  draw();
 }
 $("openingToggle").onclick=()=>{
- if(openingActive){endGuidedLesson();return}
+ if(openingActive)return;
  stopCoach();
  setTacticsMode(false);
  guidedActive=false;openingActive=true;openingPath=[];
@@ -1111,6 +1100,60 @@ $("openingToggle").onclick=()=>{
 };
 $("openingBack").onclick=()=>{openingPath.pop();renderOpening()};
 $("openingReset").onclick=()=>{openingPath=[];renderOpening()};
+let studyView="theory",legacyLessonIndex=0,tacticLessonIndex=null;
+function setStudyView(view,moduleId){
+ const previous=studyView;
+ stopCoach();
+ guidedActive=false;openingActive=false;
+ studyView=view;
+ const reading=view==="theory",practice=view==="practice";
+ $("workspace").classList.toggle("study-reading",reading);
+ $("studyTheory").hidden=!reading;
+ $("studyActivities").hidden=reading;
+ $("lessonNav").hidden=view!=="lessons";
+ $("courseStats").hidden=$("courseProgress").hidden=practice;
+ $("activityTitle").textContent=practice?"Resolva no tabuleiro":"Demonstrações passo a passo";
+ $("activityHelp").textContent=practice
+  ?"Escolha um desafio e tente resolver no tabuleiro. A resposta fica oculta até você pedir uma dica."
+  :"Escolha uma posição para acompanhar os lances comentados.";
+ for(const [id,section] of [["studyTheoryTab","theory"],["studyLessonsTab","lessons"],["studyPracticeTab","practice"]]){
+  $(id).setAttribute("aria-pressed",String(section===view));
+ }
+ if(previous==="practice")tacticLessonIndex=Number($("ls").value);
+ setTacticsMode(practice);
+ showGuidedPanel(false);
+ if(reading)return;
+ if(practice){
+  const first=LL.indexOf(D.find(([group])=>group===tacticsGroup)[1][0]);
+  $("ls").value=tacticLessonIndex??first;
+  $("ls").onchange();
+  return;
+ }
+ $("ls").value=legacyLessonIndex;
+ LS=LL[legacyLessonIndex];
+ if(moduleId)academyModule=academyModules.find(module=>module.id===moduleId)??academyModule;
+ refreshTrack();
+ $("guidedToggle").onclick();
+}
+$("studyTheoryTab").onclick=()=>{if(studyView!=="theory")setStudyView("theory")};
+$("studyLessonsTab").onclick=()=>{if(studyView!=="lessons")setStudyView("lessons")};
+$("studyPracticeTab").onclick=()=>{if(studyView!=="practice")setStudyView("practice")};
+$("demosToggle").onclick=()=>{
+ if(!guidedActive&&!openingActive)return;
+ stopCoach();
+ guidedActive=false;openingActive=false;
+ $("ls").value=legacyLessonIndex;
+ $("ls").onchange();
+ showGuidedPanel(false);
+};
+$("chapterSelect").onchange=()=>{
+ for(const [i,chapter] of document.querySelectorAll(".study-chapter").entries()){
+  chapter.hidden=i!==Number($("chapterSelect").value);
+ }
+};
+for(const chapter of document.querySelectorAll(".study-chapter")){
+ chapter.querySelector(".chapter-practice").onclick=()=>setStudyView("lessons",chapter.dataset.module);
+}
 refreshTrack();
 let TXB="";$("rs").onclick=()=>step(0);$("us").onchange=()=>step(0);
 let liveReviewRun=null,opponentRun=null,liveBoardScore=null,reviewBoardScore=null;

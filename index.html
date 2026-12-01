@@ -11,11 +11,11 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Xadrez">
 <title>Xadrez | Clube</title>
-<link rel="stylesheet" href="styles.css?v=36">
+<link rel="stylesheet" href="styles.css?v=37">
 </head>
 <body>
 <h1>♞ Xadrez Clube</h1><div style="color:#b9b7ad;font-size:.85rem">JOGAR · APRENDER · EVOLUIR</div>
-<div id="workspace"><div id="boardArea"><div id="st"></div>
+<div id="workspace"><div id="boardArea"><div id="st"></div><div class="simulation-controls"><button id="simulateMove" type="button" aria-pressed="false" hidden>Simular lance</button><button id="simulationReset" type="button" hidden>Limpar prévia</button></div><p id="simulationStatus" aria-live="polite" hidden></p>
 <div id="clockTop" class="clock" hidden></div><div class="board-frame"><div id="boardEval" role="meter" aria-label="Vantagem das brancas" aria-valuemin="-5" aria-valuemax="5" hidden><div id="boardEvalWhite"></div><span id="boardEvalText"></span></div><div id="bd"></div></div><div id="clockBottom" class="clock" hidden></div>
 </div><div id="sideArea"><div id="ct">
 <select id="mode" aria-label="Modo"><option value="w">Você: brancas</option><option value="b">Você: pretas</option><option value="2">Dois jogadores locais</option><option value="online">Online</option></select>
@@ -41,7 +41,7 @@
 <section id="openingLesson" hidden><label for="openingJump">Ir para uma abertura</label><select id="openingJump"><option value="">Posição inicial e outros caminhos</option></select><h3 id="openingTitle"></h3><p id="openingLine" class="opening-line" hidden></p><p id="openingPlan"></p><div id="openingChoices" class="r"></div><div class="r"><button id="openingBack">Voltar um lance</button><button id="openingReset">Posição inicial</button><button id="practiceOpening" type="button" hidden>Treinar esta abertura</button><button id="practiceOpeningReply" type="button" hidden>Treinar de pretas</button></div></section><section id="guidedLesson" hidden><h3 id="guidedTitle"></h3><p id="guidedLine" class="opening-line" hidden></p><p id="guidedPrompt"></p><p id="guidedFeedback" aria-live="polite"></p><p id="coachFeedback" aria-live="polite"></p><div class="r"><button id="guidedHint" type="button">Pedir dica</button><button id="coach" type="button">Analisar com Stockfish</button><button id="guidedNext" type="button" disabled>Próxima etapa</button></div></section><div id="standardLessons"><h3 id="activityTitle"></h3><p id="activityHelp"></p><p id="courseStats"></p><progress id="courseProgress" value="0" max="1"></progress><h2 id="lessonTitle"></h2><p id="lessonIntro"></p><details id="lessonTheory" hidden><summary>Entenda a posição</summary><p id="theoryText"></p></details><fieldset style="min-width:0;margin:12px 0" id="lessonCheck" hidden><legend>Teste de compreensão</legend><p id="checkQuestion"></p><div id="checkOptions"></div><p id="checkFeedback" aria-live="polite"></p></fieldset><select id="ls" aria-label="Lição"></select><select id="us" aria-label="Lado"><option value="x">Eu faço todos os lances</option><option value="w">Eu jogo de brancas</option><option value="b">Eu jogo de pretas</option></select><p id="lessonFeedback" aria-live="polite"></p><p id="tx" aria-live="polite"></p><p id="dt"></p><div class="r"><button id="pv">◀ Anterior</button><span id="pg"></span><button id="nx">Mostrar lance ▶</button><button id="hn">Dica</button><button id="rs">Reiniciar</button><button id="finishLesson">Concluir / próxima</button></div></div></div></div>
 <div id="an"><p id="as"></p><div id="al"></div><p id="at"></p><div id="reviewEval" hidden><meter id="reviewBalance" min="-5" max="5" value="0" aria-label="Vantagem das brancas em peões"></meter> <span id="reviewScore"></span><canvas id="reviewGraph" width="360" height="84" style="display:block;width:100%;height:84px" role="img" aria-label="Evolução da vantagem ao longo da partida"></canvas></div><button id="showBest" type="button" hidden>Ver melhor lance</button><div class="r"><button id="ap1">◀</button><span id="ag"></span><button id="aq1">▶</button><button id="bk2">Voltar à partida</button></div></div>
 </div></div><div id="pr"><div></div></div>
-<script src="game.js?v=36"></script>
+<script src="game.js?v=37"></script>
 <script src="engine.js"></script>
 <script type="module" src="online.js"></script>
 </body>

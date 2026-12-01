@@ -38,9 +38,10 @@ function best(){const level=$("lvl").value;
 const $=id=>document.getElementById(id);
 let S,H,sel=-1,tg=[],last=null,flip=false,over=false,tok=0;
 const human=()=>{const m=$("mode").value;return m=="online"?!!window.onlineCanPlay?.(S.t):m=="2"||m==S.t};
-function reset(){S=init();H=[];sel=-1;tg=[];last=null;tok++;flip=$("mode").value=="b";draw();maybeAI()}
-function draw(){const ms=legal(S),ck=inChk(S),kp=ck?S.b.indexOf(S.t+"K"):-1;over=!ms.length;const who=S.t=="w"?"Brancas":"Pretas";
-$("st").textContent=over?(ck?"Xeque-mate! "+(S.t=="w"?"Pretas":"Brancas")+" vencem.":"Empate por afogamento."):(who+" jogam"+(ck?" — xeque!":""));
+let localResult="";
+function reset(){localResult="";S=init();H=[];sel=-1;tg=[];last=null;tok++;flip=$("mode").value=="b";draw();maybeAI()}
+function draw(){const ms=legal(S),ck=inChk(S),kp=ck?S.b.indexOf(S.t+"K"):-1;over=!ms.length||!!(localResult&&!LS&&!AN&&$("mode").value!=="online");const who=S.t=="w"?"Brancas":"Pretas";
+$("st").textContent=localResult&&!LS&&!AN&&$("mode").value!=="online"?localResult:over?(ck?"Xeque-mate! "+(S.t=="w"?"Pretas":"Brancas")+" vencem.":"Empate por afogamento."):(who+" jogam"+(ck?" — xeque!":""));
 const bd=$("bd");bd.innerHTML="";
 for(let k=0;k<64;k++){const i=flip?63-k:k,r=i>>3,c=i&7,p=S.b[i],e=document.createElement("div");
 e.className="q "+((r+c)%2?"d":"l");
@@ -49,18 +50,29 @@ if(tg.some(m=>m.t==i)){e.classList.add("t");if(p)e.classList.add("c")}
 if(p){e.textContent=U[p[1]]+"\uFE0E";e.classList.add(p[0]=="w"?"pw":"pb")}
 if(k%8==0)e.insertAdjacentHTML("beforeend",'<span class="co r">'+(8-r)+"</span>");
 if(k>55)e.insertAdjacentHTML("beforeend",'<span class="co f">'+"abcdefgh"[c]+"</span>");
-e.onclick=()=>click(i);bd.appendChild(e)}window.onlineClockUI?.();syncLiveTraining()}
+e.onclick=()=>click(i);bd.appendChild(e)}window.onlineClockUI?.();syncLiveTraining();renderMatchDetails()}
 function click(i){if(AN)return;if(LS)return lclick(i);if(over||!human())return;const p=S.b[i];
 if(sel>=0){const ms=tg.filter(m=>m.t==i);if(ms.length){ms[0].p?promo(ms):play(ms[0]);return}}
 if(p&&p[0]==S.t){sel=i;tg=legal(S).filter(m=>m.f==i)}else{sel=-1;tg=[]}draw()}
 function play(m){if($("mode").value==="online"){window.onlineMove?.(m);return}localPlay(m)}
-function localPlay(m){const entry={s:S,l:last};const shouldReview=liveTrainingEnabled()&&human();H.push(entry);S=ap(S,m);last=m;sel=-1;tg=[];draw();if(shouldReview)reviewTrainingMove(entry,m);maybeAI()}
+function localPlay(m){const entry={s:S,l:last};const shouldReview=liveTrainingEnabled()&&human();H.push(entry);S=ap(S,m);last=m;sel=-1;tg=[];draw();if(shouldReview)reviewTrainingMove(entry,m);else if(liveTrainingEnabled())reviewOpponentPosition(entry);maybeAI()}
 function promo(ms){const d=$("pr").firstElementChild;d.innerHTML="";for(const m of ms){const b=document.createElement("button");b.textContent=U[m.p]+"\uFE0E";b.setAttribute("aria-label",m.p);
 b.onclick=()=>{$("pr").style.display="none";play(m)};d.appendChild(b)}$("pr").style.display="flex"}
 function maybeAI(){if(over||human()||$("mode").value==="online"||LS||AN)return;const my=++tok;$("st").textContent+=" (pensando…)";setTimeout(()=>{if(my!=tok)return;if(window.engineEnabled){window.engineMove(my);return}const m=best();if(m)play(m)},60)}
 $("nw").onclick=()=>{if($("mode").value!=="online")reset();else window.onlineRematch?.()};$("mode").onchange=()=>{if($("mode").value==="online"){if(LS||AN){$("mode").value="w";return}$("onlinePanel").hidden=false;tok++;draw()}else{window.onlineLeave?.();reset()}};
 $("fl").onclick=()=>{flip=!flip;draw()};
-$("un").onclick=()=>{if($("mode").value==="online"||!H.length)return;tok++;let h=H.pop();S=h.s;last=h.l;
+$("localResign").onclick=()=>{
+ const mode=$("mode").value;
+ if(mode==="online"||LS||AN||over||!H.length)return;
+ const resigning=mode==="2"?S.t:mode;
+ const player=resigning==="w"?"Brancas":"Pretas";
+ if(!confirm(player+": desistir desta partida?"))return;
+ localResult=(resigning==="w"?"Pretas":"Brancas")+" vencem por desistência.";
+ tok++;
+ sel=-1;tg=[];
+ draw();
+};
+$("un").onclick=()=>{if($("mode").value==="online"||localResult||!H.length)return;tok++;let h=H.pop();S=h.s;last=h.l;
 if($("mode").value!="2"&&!human()&&H.length){h=H.pop();S=h.s;last=h.l}sel=-1;tg=[];draw();maybeAI()};
 let LS=null,LN=0;
 let tacticsMode=false;
@@ -227,13 +239,14 @@ const sameMove=(a,b)=>a.f===b.f&&a.t===b.t&&a.p===b.p;
 const LB=[["Melhor lance","✓"],["Bom lance",""],["Imprecisão","?!"],["Erro","?"],["Erro grave","??"]],gr=({bm,l},played)=>sameMove(bm,played)?0:l<30?1:l<80?2:l<200?3:4;
 async function analyze(){
  if(!H.length){$("st").textContent="Jogue alguns lances antes de analisar.";return}
- tok++;OS=S;OL=last;
+ tok++;OS=S;OL=last;reviewBoardScore=null;
  const st=H.map(h=>h.s).concat(S),M=H.slice(1).map(h=>h.l).concat([last]),R=[];
  const controller=new AbortController();
  const run=AN={st,mv:M,R,controller,source:"Stockfish 19 Lite"};
  $("ct").style.display="none";$("an").style.display="block";$("al").innerHTML="";
  $("at").textContent="";$("showBest").hidden=true;$("reviewEval").hidden=true;
  $("ag").textContent="";$("ap1").disabled=$("aq1").disabled=true;
+ syncLiveTraining();renderMatchDetails();
  const progress=k=>$("as").textContent="Analisando com "+run.source+"… "+Math.round(100*k/M.length)+"%";
  let engine;
  try{
@@ -289,11 +302,11 @@ AN.R.forEach((r,k)=>{const t=AN.st[k].t,g=gr(r,AN.mv[k]);n[t]++;sm[t]+=Math.min(
 const f=t=>n[t]?Math.round(100*Math.exp(-sm[t]/n[t]/120))+"% de precisão · "+c[t][0]+" imprecisões, "+c[t][1]+" erros, "+c[t][2]+" erros graves":"sem lances";
 $("as").textContent="Motor: "+AN.source+"\nBrancas: "+f("w")+"\nPretas: "+f("b");
 AN.R.forEach((r,k)=>{const g=gr(r,AN.mv[k]),b=document.createElement("button");b.textContent=(k%2?"":(k/2+1)+". ")+nt(AN.st[k],AN.mv[k])+LB[g][1];if(g>1)b.className="m"+(g-1);b.onclick=()=>vw(k+1);$("al").appendChild(b)});vw(0)}
-function drawReviewGraph(k){
- const graph=$("reviewGraph"),ctx=graph.getContext("2d");
+function drawEvaluationGraph(graph,values,k){
+ const ctx=graph.getContext("2d");
  if(!ctx)return;
  const {width,height}=graph;
- const values=AN.R.map((r,i)=>(AN.st[i].t==="w"?1:-1)*r.played.score);
+
  const x=i=>6+(width-12)*(i+1)/values.length;
  const y=value=>height/2-Math.max(-500,Math.min(500,value))*(height/2-5)/500;
  ctx.clearRect(0,0,width,height);
@@ -310,6 +323,7 @@ function vw(k,showBest=false){
  const {st,mv:M,R}=AN,n=M.length;
  AK=k;
  const played=M[k-1],r=R[k-1],before=st[k-1];
+ reviewBoardScore=r?.played&&!showBest?(before.t==="w"?1:-1)*r.played.score/100:null;
  const hasAlternative=played&&(!sameMove(r.bm,played)||r.alternatives?.length>1);
  S=showBest?before:st[k];
  last=showBest?null:played??null;
@@ -318,10 +332,10 @@ function vw(k,showBest=false){
  let t="Posição inicial da partida.";
  if(played){
   const color=before.t==="w"?"brancas":"pretas";
-  t="Lance "+Math.ceil(k/2)+" ("+color+"): "+nt(before,played)+" — "+LB[gr(r,played)][0]+".";
+  t="Lance "+Math.ceil(k/2)+" ("+color+"): "+nt(before,played)+" — "+LB[gr(r,played)][0]+". "+ex(before,played,true);
   if(showBest){
    const moves=r.alternatives??[nt(before,r.bm)];
-   t+="\nSugestões do motor: "+moves.join(" · ")+".";
+   t+="\nSugestões do motor: "+moves.join(" · ")+". "+ex(before,r.bm,true);
   }
  }
  $("at").textContent=t;
@@ -330,7 +344,7 @@ function vw(k,showBest=false){
   const sign=before.t==="w"?1:-1;
   const score=sign*r.played.score/100;
   $("reviewBalance").value=score;
-  if(!showBest)drawReviewGraph(k);
+  if(!showBest)drawEvaluationGraph($("reviewGraph"),AN.R.map((line,i)=>(AN.st[i].t==="w"?1:-1)*line.played.score),k);
   $("reviewScore").textContent=r.played.mate===null?(score>0?"+":"")+score.toFixed(2)+" (perspectiva das brancas)":(score>0?"Brancas":"Pretas")+" têm mate em "+Math.abs(r.played.mate);
  }
  $("showBest").hidden=!hasAlternative;
@@ -1099,7 +1113,48 @@ $("openingBack").onclick=()=>{openingPath.pop();renderOpening()};
 $("openingReset").onclick=()=>{openingPath=[];renderOpening()};
 refreshTrack();
 let TXB="";$("rs").onclick=()=>step(0);$("us").onchange=()=>step(0);
-let liveReviewRun=null;
+let liveReviewRun=null,opponentRun=null,liveBoardScore=null,reviewBoardScore=null;
+const liveSamples=new Map();
+let detailsHistory=null,detailsLength=-1,detailsLast=null;
+function updateBoardEval(value){
+ const bar=$("boardEval");
+ bar.hidden=value===null;
+ if(value===null)return;
+ const limited=Math.max(-5,Math.min(5,value));
+ bar.setAttribute("aria-valuenow",String(limited));
+ bar.style.flexDirection=flip?"column":"column-reverse";
+ $("boardEvalWhite").style.height=(50+limited*10)+"%";
+ const text=value>20?"M brancas":value< -20?"M pretas":(value>0?"+":"")+value.toFixed(1);
+ bar.setAttribute("aria-valuetext",text);
+ $("boardEvalText").textContent=text;
+}
+function renderMatchDetails(){
+ const mode=$("mode").value,viewingGame=!LS&&!AN;
+ $("engineStatus").hidden=!viewingGame||(mode!=="w"&&mode!=="b");
+ $("localResign").hidden=mode==="online";
+ $("localResign").disabled=over||!H.length;
+ $("un").disabled=!!localResult&&mode!=="online";
+ $("moveHistoryPanel").hidden=!viewingGame||!H.length;
+ updateBoardEval(AN?reviewBoardScore:liveTrainingEnabled()&&opponentRun?.after===S?opponentRun.score:liveTrainingEnabled()&&liveReviewRun?.after===S?liveBoardScore:null);
+ if(!viewingGame||!H.length)return;
+ if(detailsHistory===H&&detailsLength===H.length&&detailsLast===last)return;
+ detailsHistory=H;detailsLength=H.length;detailsLast=last;
+ const history=$("moveHistory"),captured={w:[],b:[]},material={w:0,b:0};
+ history.replaceChildren();
+ for(const [i,{s}] of H.entries()){
+  const move=H[i+1]?.l??last;
+  if(!move)continue;
+  const piece=s.b[move.e?move.t+(s.t==="w"?8:-8):move.t];
+  if(piece){captured[s.t].push(U[piece]);material[s.t]+=VAL[piece[1]]??0}
+  if(move.p)material[s.t]+=(VAL[move.p]??1)-1;
+  const item=document.createElement("li");
+  item.textContent=(Math.floor(i/2)+1)+(s.t==="w"?". ":"… ")+nt(s,move);
+  history.appendChild(item);
+ }
+ history.scrollTop=history.scrollHeight;
+ const diff=material.w-material.b;
+ $("captures").textContent="Brancas capturaram: "+(captured.w.join(" ")||"—")+" · Pretas capturaram: "+(captured.b.join(" ")||"—")+(diff?" · Material: "+(diff>0?"brancas":"pretas")+" +"+Math.abs(diff):" · Material igual");
+}
 function liveTrainingAvailable(){
  const mode=$("mode").value;
  return (mode==="w"||mode==="b")&&!LS&&!AN;
@@ -1110,6 +1165,7 @@ function liveTrainingEnabled(){
 function clearLiveTraining(){
  liveReviewRun?.controller.abort();
  liveReviewRun=null;
+ liveBoardScore=null;
  $("liveBalance").hidden=true;
  $("liveFeedback").textContent="Jogue um lance para receber feedback.";
 }
@@ -1118,14 +1174,52 @@ function syncLiveTraining(){
  $("liveTrainingLabel").hidden=!available;
  $("liveReview").hidden=!enabled;
  if(!enabled||(liveReviewRun&&!H.includes(liveReviewRun.entry)))clearLiveTraining();
+ if(opponentRun&&(!enabled||opponentRun.after!==S))stopOpponentReview();
+ for(const item of liveSamples.keys())if(!H.includes(item))liveSamples.delete(item);
+ renderLiveGraph();
+}
+function renderLiveGraph(){
+ const graph=$("liveGraph"),scores=H.filter(entry=>liveSamples.has(entry)).map(entry=>liveSamples.get(entry));
+ graph.hidden=!scores.length;
+ if(scores.length)drawEvaluationGraph(graph,scores,scores.length);
 }
 $("liveTraining").onchange=()=>{
  clearLiveTraining();
+ stopOpponentReview();
+ liveSamples.clear();
  syncLiveTraining();
+ renderMatchDetails();
 };
+function stopOpponentReview(){
+ opponentRun?.controller.abort();
+ opponentRun=null;
+}
+async function reviewOpponentPosition(entry){
+ stopOpponentReview();
+ const after=S;
+ const controller=new AbortController(),run={controller,after,score:null};
+ opponentRun=run;
+ let engine;
+ try{
+  if(!legal(after).length){
+   run.score=inChk(after)?(after.t==="w"?-100:100):0;
+  }else{
+   engine=window.createReviewEngine(controller.signal);
+   await engine.ready();
+   const [line]=await engine.evaluate(after);
+   run.score=(after.t==="w"?1:-1)*line.score/100;
+  }
+  if(opponentRun!==run||!liveTrainingEnabled()||S!==after)return;
+  liveSamples.set(entry,run.score*100);
+  renderLiveGraph();
+  updateBoardEval(run.score);
+ }catch{
+  // The player's feedback remains available if this position cannot be scored.
+ }finally{engine?.close()}
+}
 async function reviewTrainingMove(entry,move){
  clearLiveTraining();
- const controller=new AbortController(),run={controller,entry};
+ const controller=new AbortController(),run={controller,entry,after:S};
  liveReviewRun=run;
  const before=entry.s,uci=SQ(move.f)+SQ(move.t)+(move.p||"").toLowerCase();
  $("liveFeedback").textContent="Stockfish está avaliando seu lance…";
@@ -1142,6 +1236,10 @@ async function reviewTrainingMove(entry,move){
   const label=LB[gr({bm:suggested,l:Math.max(0,candidate.score-played.score)},move)][0];
   const whiteScore=(before.t==="w"?1:-1)*played.score/100;
   const scoreText=played.mate===null?(whiteScore>0?"+":"")+whiteScore.toFixed(2)+" para as brancas":(whiteScore>0?"Brancas":"Pretas")+" têm mate em "+Math.abs(played.mate);
+  liveBoardScore=whiteScore;
+  liveSamples.set(entry,whiteScore*100);
+  renderLiveGraph();
+  if(run.after===S)updateBoardEval(whiteScore);
   $("liveBalance").value=whiteScore;
   $("liveBalance").hidden=false;
   $("liveFeedback").textContent=nt(before,move)+" — "+label+". "+scoreText+". "+ex(before,move,true)+(sameMove(move,suggested)?"":" Alternativa do Stockfish: "+nt(before,suggested)+". "+ex(before,suggested,true));

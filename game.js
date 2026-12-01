@@ -40,24 +40,27 @@ let S,H,sel=-1,tg=[],last=null,flip=false,over=false,tok=0;
 const human=()=>{const m=$("mode").value;return m=="online"?!!window.onlineCanPlay?.(S.t):m=="2"||m==S.t};
 let localResult="";
 function reset(){localResult="";S=init();H=[];sel=-1;tg=[];last=null;tok++;flip=$("mode").value=="b";draw();maybeAI()}
-function draw(){const ms=legal(S),ck=inChk(S),kp=ck?S.b.indexOf(S.t+"K"):-1;over=!ms.length||!!(localResult&&!LS&&!AN&&$("mode").value!=="online");const who=S.t=="w"?"Brancas":"Pretas";
+function draw(){syncSimulation();const ms=legal(S),ck=inChk(S),kp=ck?S.b.indexOf(S.t+"K"):-1;over=!ms.length||!!(localResult&&!LS&&!AN&&$("mode").value!=="online");const who=S.t=="w"?"Brancas":"Pretas";
 $("st").textContent=localResult&&!LS&&!AN&&$("mode").value!=="online"?localResult:over?(ck?"Xeque-mate! "+(S.t=="w"?"Pretas":"Brancas")+" vencem.":"Empate por afogamento."):(who+" jogam"+(ck?" — xeque!":""));
 const bd=$("bd");bd.innerHTML="";
-for(let k=0;k<64;k++){const i=flip?63-k:k,r=i>>3,c=i&7,p=S.b[i],e=document.createElement("div");
+const view=simulation?.position??S,targets=simulation?.targets??[];
+const shownMove=simulation?simulation.move:last,selection=simulation?.source??sel,options=simulation?.moves??tg;
+for(let k=0;k<64;k++){const i=flip?63-k:k,r=i>>3,c=i&7,p=view.b[i],e=document.createElement("div");
 e.className="q "+((r+c)%2?"d":"l");
-if(last&&(i==last.f||i==last.t))e.classList.add("la");if(hint&&(i==hint.f||i==hint.t))e.classList.add("bm");if(i==sel)e.classList.add("se");if(i==kp)e.classList.add("ck");
-if(tg.some(m=>m.t==i)){e.classList.add("t");if(p)e.classList.add("c")}
+if(shownMove&&(i==shownMove.f||i==shownMove.t))e.classList.add("la");if(!simulation&&hint&&(i==hint.f||i==hint.t))e.classList.add("bm");if(i==selection)e.classList.add("se");if(!simulation&&i==kp)e.classList.add("ck");
+if(targets.includes(i))e.classList.add(p?"sim-target":"sim-empty");
+if((!simulation||!simulation.move)&&options.some(m=>m.t==i)){e.classList.add("t");if(p)e.classList.add("c")}
 if(p){e.textContent=U[p[1]]+"\uFE0E";e.classList.add(p[0]=="w"?"pw":"pb")}
 if(k%8==0)e.insertAdjacentHTML("beforeend",'<span class="co r">'+(8-r)+"</span>");
 if(k>55)e.insertAdjacentHTML("beforeend",'<span class="co f">'+"abcdefgh"[c]+"</span>");
-e.onclick=()=>click(i);bd.appendChild(e)}window.onlineClockUI?.();syncLiveTraining();renderMatchDetails()}
-function click(i){if(AN)return;if(LS)return lclick(i);if(over||!human())return;const p=S.b[i];
+e.onclick=()=>click(i);bd.appendChild(e)}drawSimulationArrows(bd);window.onlineClockUI?.();syncLiveTraining();renderMatchDetails()}
+function click(i){if(simulation){selectSimulatedSquare(i);return}if(AN)return;if(LS)return lclick(i);if(over||!human())return;const p=S.b[i];
 if(sel>=0){const ms=tg.filter(m=>m.t==i);if(ms.length){ms[0].p?promo(ms):play(ms[0]);return}}
 if(p&&p[0]==S.t){sel=i;tg=legal(S).filter(m=>m.f==i)}else{sel=-1;tg=[]}draw()}
 function play(m){if($("mode").value==="online"){window.onlineMove?.(m);return}localPlay(m)}
 function localPlay(m){const entry={s:S,l:last};const shouldReview=liveTrainingEnabled()&&human();H.push(entry);S=ap(S,m);last=m;sel=-1;tg=[];draw();if(shouldReview)reviewTrainingMove(entry,m);else if(liveTrainingEnabled())reviewOpponentPosition(entry);maybeAI()}
-function promo(ms){const d=$("pr").firstElementChild;d.innerHTML="";for(const m of ms){const b=document.createElement("button");b.textContent=U[m.p]+"\uFE0E";b.setAttribute("aria-label",m.p);
-b.onclick=()=>{$("pr").style.display="none";play(m)};d.appendChild(b)}$("pr").style.display="flex"}
+function promo(ms,choose=play){const d=$("pr").firstElementChild;d.innerHTML="";for(const m of ms){const b=document.createElement("button");b.textContent=U[m.p]+"\uFE0E";b.setAttribute("aria-label",m.p);
+b.onclick=()=>{$("pr").style.display="none";choose(m)};d.appendChild(b)}$("pr").style.display="flex"}
 function maybeAI(){if(over||human()||$("mode").value==="online"||LS||AN)return;const my=++tok;$("st").textContent+=" (pensando…)";setTimeout(()=>{if(my!=tok)return;if(window.engineEnabled){window.engineMove(my);return}const m=best();if(m)play(m)},60)}
 $("nw").onclick=()=>{if($("mode").value!=="online")reset();else window.onlineRematch?.()};$("mode").onchange=()=>{if($("mode").value==="online"){if(LS||AN){$("mode").value="w";return}$("onlinePanel").hidden=false;tok++;draw()}else{window.onlineLeave?.();reset()}};
 $("fl").onclick=()=>{flip=!flip;draw()};
@@ -197,7 +200,7 @@ $("dt").textContent=tacticsMode?"":DET[x[0]]||"";$("pg").textContent=n+"/"+x[3].
 const L=x[3].length,us=$("us").value,wait=n<L&&us!="x"&&S.t!=us;
 $("st").textContent=!L?"Toque numa peça e mova: eu explico cada lance.":n>=L?"Lição concluída! Toque em Reiniciar para repetir.":wait?"Vez do adversário…":"Sua vez ("+(S.t=="w"?"brancas":"pretas")+"): faça o lance da lição ou toque em Dica.";
 courseUI();$("lessonFeedback").textContent=n===L&&L?"Muito bem! Conclua a lição para registrar seu progresso.":"";if(wait)setTimeout(()=>{if(studyView!=="theory"&&!guidedActive&&!openingActive&&LS===x&&LN===n)step(n+1)},900)}
-let savedGame=null;function lrn(on){if(on){savedGame={S,H,last,flip};window.onlineLeave?.();$("onlinePanel").hidden=true;$("extras").hidden=true;}else{$("workspace").classList.remove("study-reading");guidedActive=false;openingActive=false;stopCoach();showGuidedPanel(false);setTacticsMode(false);checkLesson=null;$("extras").hidden=false;}$("ln").style.display=on?"block":"none";$("ct").style.display=on?"none":"flex";if(on){tok++;flip=false;LS=LL[legacyLessonIndex];setStudyView("theory")}else{LS=null;tok++;if(savedGame){({S,H,last,flip}=savedGame);savedGame=null;sel=-1;tg=[];hint=null;draw();maybeAI()}else reset()}}
+let savedGame=null;function lrn(on){cancelSimulation();if(on){savedGame={S,H,last,flip};window.onlineLeave?.();$("onlinePanel").hidden=true;$("extras").hidden=true;}else{$("workspace").classList.remove("study-reading");guidedActive=false;openingActive=false;stopCoach();showGuidedPanel(false);setTacticsMode(false);checkLesson=null;$("extras").hidden=false;}$("ln").style.display=on?"block":"none";$("ct").style.display=on?"none":"flex";if(on){tok++;flip=false;LS=LL[legacyLessonIndex];setStudyView("theory")}else{LS=null;tok++;if(savedGame){({S,H,last,flip}=savedGame);savedGame=null;sel=-1;tg=[];hint=null;draw();maybeAI()}else reset()}}
 $("ls").onchange=()=>{if(studyView==="lessons"&&!guidedActive&&!openingActive)legacyLessonIndex=Number($("ls").value);LS=LL[$("ls").value];step(0)};$("pv").onclick=()=>step(Math.max(0,LN-($("us").value=="x"?1:2)));$("nx").onclick=()=>step(LN+1);$("ab").onclick=()=>{if($("mode").value!=="online")lrn(1)};
 function qs(s,a,B,q){const v=ev(s);if(v>=B)return B;if(v>a)a=v;if(!q)return a;for(const m of gen(s)){if(!s.b[m.t]&&!m.e)continue;const n=ap(s,m);if(att(n.b,n.b.indexOf(s.t+"K"),n.t))continue;const x=-qs(n,-B,-a,q-1);if(x>=B)return B;if(x>a)a=x}return a}
 const DET={
@@ -247,6 +250,7 @@ async function analyze(){
  $("at").textContent="";$("showBest").hidden=true;$("reviewEval").hidden=true;
  $("ag").textContent="";$("ap1").disabled=$("aq1").disabled=true;
  syncLiveTraining();renderMatchDetails();
+ if(simulation){cancelSimulation();draw()}else syncSimulation();
  const progress=k=>$("as").textContent="Analisando com "+run.source+"… "+Math.round(100*k/M.length)+"%";
  let engine;
  try{
@@ -1968,6 +1972,7 @@ $("openingBack").onclick=()=>{openingPath.pop();renderOpening()};
 $("openingReset").onclick=()=>{openingPath=[];renderOpening()};
 let studyView="theory",legacyLessonIndex=0,tacticLessonIndex=null;
 function setStudyView(view,moduleId){
+ cancelSimulation();
  const previous=studyView;
  stopCoach();
  guidedActive=false;openingActive=false;
@@ -2046,7 +2051,7 @@ function renderMatchDetails(){
  $("localResign").disabled=over||!H.length;
  $("un").disabled=!!localResult&&mode!=="online";
  $("moveHistoryPanel").hidden=!viewingGame||!H.length;
- updateBoardEval(AN?reviewBoardScore:liveTrainingEnabled()&&opponentRun?.after===S?opponentRun.score:liveTrainingEnabled()&&liveReviewRun?.after===S?liveBoardScore:null);
+ updateBoardEval(simulation?null:AN?reviewBoardScore:liveTrainingEnabled()&&opponentRun?.after===S?opponentRun.score:liveTrainingEnabled()&&liveReviewRun?.after===S?liveBoardScore:null);
  if(!viewingGame||!H.length)return;
  if(detailsHistory===H&&detailsLength===H.length&&detailsLast===last)return;
  detailsHistory=H;detailsLength=H.length;detailsLast=last;
@@ -2165,7 +2170,7 @@ async function reviewOpponentPosition(entry){
   if(opponentRun!==run||!liveTrainingEnabled()||S!==after)return;
   liveSamples.set(entry,run.score*100);
   renderLiveGraph();
-  updateBoardEval(run.score);
+  if(!simulation)updateBoardEval(run.score);
  }catch{
   // The player's feedback remains available if this position cannot be scored.
  }finally{engine?.close()}
@@ -2192,7 +2197,7 @@ async function reviewTrainingMove(entry,move){
   liveBoardScore=whiteScore;
   liveSamples.set(entry,whiteScore*100);
   renderLiveGraph();
-  if(run.after===S)updateBoardEval(whiteScore);
+  if(run.after===S&&!simulation)updateBoardEval(whiteScore);
   $("liveBalance").value=whiteScore;
   $("liveBalance").hidden=false;
   $("liveFeedback").textContent=nt(before,move)+" — "+label+". "+scoreText+". "+ex(before,move,true)+(sameMove(move,suggested)?"":" Alternativa do Stockfish: "+nt(before,suggested)+". "+ex(before,suggested,true));
@@ -2201,5 +2206,104 @@ async function reviewTrainingMove(entry,move){
  }finally{engine?.close()}
 }
 
+let simulation=null;
+
+function canSimulate(){
+ const mode=$("mode").value;
+ if(AN||mode==="online")return false;
+ return LS?studyView!=="theory":!localResult&&mode===S.t&&legal(S).length>0;
+}
+function cancelSimulation(){
+ if(simulation)$("pr").style.display="none";
+ simulation=null;
+}
+function syncSimulation(){
+ const available=canSimulate();
+ if(!available||(simulation&&simulation.base!==S))cancelSimulation();
+ $("simulateMove").hidden=!available;
+ $("simulateMove").textContent=simulation?"Sair da simulação":"Simular lance";
+ $("simulateMove").setAttribute("aria-pressed",String(!!simulation));
+ $("simulationReset").hidden=!simulation?.move;
+ const output=$("simulationStatus");
+ output.hidden=!simulation;
+ if(!simulation){output.textContent="";return}
+ if(!simulation.move){
+  output.textContent=simulation.source<0?"Simulação ativa. Selecione uma peça e um destino.":"Toque em um destino para ver os ataques.";
+  return;
+ }
+ const targets=simulation.targets.filter(i=>simulation.position.b[i]);
+ const named=targets.map(i=>PW[simulation.position.b[i][1]]+" em "+SQ(i));
+ const count=simulation.targets.length-targets.length;
+ output.textContent="Prévia "+nt(S,simulation.move)+". "+(named.length?"Ataca "+named.join(" e ")+". ":"Nenhuma peça adversária atacada. ")+(count?count+(count===1?" casa livre sob ataque.":" casas livres sob ataque."):"");
+}
+function prospectiveAttacks(position,origin){
+ const color=position.b[origin][0];
+ // Keep friendly pieces as blockers while testing attacks by the moved piece alone.
+ const board=position.b.map((piece,cell)=>piece?.[0]===color&&cell!==origin?"-":piece);
+ return board.flatMap((piece,cell)=>piece==="-"||cell===origin||!att(board,cell,color)?[]:[cell]);
+}
+function applySimulationPreview(move){
+ if(!simulation||simulation.base!==S)return;
+ simulation.move=move;
+ simulation.position=ap(S,move);
+ simulation.targets=prospectiveAttacks(simulation.position,move.t);
+ draw();
+}
+function selectSimulatedSquare(square){
+ if(simulation.base!==S||!canSimulate()){cancelSimulation();draw();return}
+ const candidates=simulation.moves.filter(move=>move.t===square);
+ if(candidates.length){
+  if(candidates[0].p)promo(candidates,applySimulationPreview);
+  else applySimulationPreview(candidates[0]);
+  return;
+ }
+ simulation.source=S.b[square]?.[0]===S.t?square:-1;
+ simulation.moves=simulation.source<0?[]:legal(S).filter(move=>move.f===simulation.source);
+ simulation.position=null;
+ simulation.move=null;
+ simulation.targets=[];
+ draw();
+}
+function drawSimulationArrows(board){
+ if(!simulation?.move)return;
+ const attacks=simulation.targets.filter(i=>simulation.position.b[i]);
+ if(!attacks.length)return;
+ const canvas=document.createElement("canvas");
+ canvas.width=canvas.height=800;
+ canvas.className="simulation-arrows";
+ canvas.setAttribute("aria-hidden","true");
+ const ctx=canvas.getContext("2d");
+ if(!ctx)return;
+ const coordinates=index=>{
+  const cell=flip?63-index:index;
+  return [(cell%8)*100+50,Math.floor(cell/8)*100+50];
+ };
+ const [x,y]=coordinates(simulation.move.t);
+ for(const target of attacks){
+  const [tx,ty]=coordinates(target);
+  const angle=Math.atan2(ty-y,tx-x);
+  const endX=tx-19*Math.cos(angle),endY=ty-19*Math.sin(angle);
+  ctx.strokeStyle="#d78b22";
+  ctx.fillStyle="#d78b22";
+  ctx.lineWidth=12;
+  ctx.lineCap="round";
+  ctx.beginPath();ctx.moveTo(x+23*Math.cos(angle),y+23*Math.sin(angle));
+  ctx.lineTo(endX,endY);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(tx,ty);
+  ctx.lineTo(tx-28*Math.cos(angle-.55),ty-28*Math.sin(angle-.55));
+  ctx.lineTo(tx-28*Math.cos(angle+.55),ty-28*Math.sin(angle+.55));
+  ctx.closePath();ctx.fill();
+ }
+ board.appendChild(canvas);
+}
+function startSimulation(){
+ simulation={base:S,source:-1,moves:[],position:null,move:null,targets:[]};
+ draw();
+}
+$("simulateMove").onclick=()=>{
+ if(simulation){cancelSimulation();draw();return}
+ if(canSimulate())startSimulation();
+};
+$("simulationReset").onclick=startSimulation;
 reset();
 if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))

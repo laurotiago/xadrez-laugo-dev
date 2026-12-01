@@ -692,24 +692,521 @@ academyModules.splice(4,0,{
   }
  ]
 });
+const repertoireModules=[
+ {
+  "id": "italiana",
+  "title": "Italiana · Construir o centro",
+  "side": "w",
+  "takeaway": "Na Italiana, ligue o desenvolvimento do bispo ao preparo de d4.",
+  "stages": [
+   {
+    "position": "@e2e4 e7e5 g1f3 b8c6",
+    "prompt": "Entre na Italiana desenvolvendo o bispo de f1 com pressão sobre f7.",
+    "moves": [
+     "f1c4"
+    ],
+    "hints": [
+     "Procure uma diagonal para o bispo que mire f7.",
+     "Em c4, o bispo olha para f7."
+    ],
+    "success": "Bc4 desenvolve com uma ameaça potencial. Bb5 também é jogável, mas leva à Espanhola.",
+    "reply": "f8c5",
+    "result": "Resposta demonstrada no tabuleiro"
+   },
+   {
+    "position": "@e2e4 e7e5 g1f3 b8c6 f1c4 f8c5",
+    "prompt": "Prepare d4 com o peão lateral para poder recapturar após …exd4.",
+    "moves": [
+     "c2c3"
+    ],
+    "hints": [
+     "O peão da coluna c pode apoiar d4.",
+     "Leve o peão de c2 a c3."
+    ],
+    "success": "c3 apoia d4. Enquanto você prepara o centro, …Cf6 pode pressionar e4.",
+    "reply": "g8f6",
+    "result": "Resposta demonstrada no tabuleiro"
+   },
+   {
+    "position": "@e2e4 e7e5 g1f3 b8c6 f1c4 f8c5 c2c3 g8f6",
+    "prompt": "Na linha clássica, execute a ruptura que o peão de c3 preparou.",
+    "moves": [
+     "d2d4"
+    ],
+    "hints": [
+     "O peão de c3 protege d4.",
+     "Avance o peão de d2 duas casas."
+    ],
+    "success": "d4 desafia e5. Depois de …exd4, a recaptura cxd4 é possível.",
+    "reply": "e5d4",
+    "result": "Resposta demonstrada no tabuleiro"
+   }
+  ]
+ },
+ {
+  "id": "espanhol-e-petroff",
+  "title": "Espanhola e Petroff · Respostas a 1.e4 e5",
+  "side": "wb",
+  "takeaway": "Compare como a Espanhola aumenta a pressão sobre c6 e como a Petroff contra-ataca e4.",
+  "stages": [
+   {
+    "position": "@e2e4 e7e5 g1f3 b8c6",
+    "prompt": "Com as brancas, entre na Espanhola pressionando o cavalo de c6.",
+    "moves": [
+     "f1b5"
+    ],
+    "hints": [
+     "O cavalo de c6 defende e5.",
+     "Leve o bispo de f1 a b5."
+    ],
+    "success": "Bb5 desenvolve o bispo e coloca pressão indireta sobre e5. …a6 questiona o bispo.",
+    "reply": "a7a6",
+    "result": "Resposta demonstrada no tabuleiro"
+   },
+   {
+    "position": "@e2e4 e7e5 g1f3 b8c6 f1b5 a7a6",
+    "prompt": "Depois de …a6, preserve o bispo numa casa que mantém a mesma diagonal.",
+    "moves": [
+     "b5a4"
+    ],
+    "hints": [
+     "Você pode recuar uma casa pela diagonal do bispo.",
+     "Jogue Ba4."
+    ],
+    "success": "Ba4 mantém o bispo ativo. Bxc6 também é jogável e entra na Variante das Trocas.",
+    "reply": "g8f6",
+    "result": "Resposta demonstrada no tabuleiro"
+   },
+   {
+    "position": "@e2e4 e7e5 g1f3",
+    "prompt": "Com as pretas, escolha a Petroff contra-atacando e4 em vez de defender e5.",
+    "moves": [
+     "g8f6"
+    ],
+    "hints": [
+     "Um cavalo pode ameaçar o peão branco de e4.",
+     "Desenvolva com …Cf6."
+    ],
+    "success": "…Cf6 iguala a pressão sobre os peões centrais. Cxe5 é uma continuação possível. Se ocorrer, …d6 pode desalojar o cavalo."
+   }
+  ]
+ },
+ {
+  "id": "siciliana-brancas",
+  "title": "Siciliana · Aberta e Alapin",
+  "side": "w",
+  "takeaway": "Contra …c5, compare recapturar em d4 com o cavalo ou com um peão.",
+  "stages": [
+   {
+    "position": "@e2e4 c7c5",
+    "prompt": "Comece o caminho da Siciliana Aberta desenvolvendo o cavalo que poderá recapturar em d4.",
+    "moves": [
+     "g1f3"
+    ],
+    "hints": [
+     "O cavalo pode preparar a recaptura em vez de colocar um peão em c3.",
+     "Leve o cavalo de g1 a f3."
+    ],
+    "success": "Cf3 prepara d4. Após …cxd4, o cavalo pode ocupar d4.",
+    "reply": "d7d6",
+    "result": "Resposta demonstrada no tabuleiro"
+   },
+   {
+    "position": "@e2e4 c7c5 g1f3 d7d6 d2d4 c5d4",
+    "prompt": "Recupere o peão em d4 e centralize uma peça.",
+    "moves": [
+     "f3d4"
+    ],
+    "hints": [
+     "O cavalo em f3 alcança d4.",
+     "Capture com Cxd4."
+    ],
+    "success": "Cxd4 recupera o material e deixa o cavalo ativo. As pretas podem desenvolver com …Cf6.",
+    "reply": "g8f6",
+    "result": "Resposta demonstrada no tabuleiro"
+   },
+   {
+    "position": "@e2e4 c7c5",
+    "prompt": "Agora escolha a Alapin: prepare d4 para recapturar com um peão, sem desenvolver o cavalo antes.",
+    "moves": [
+     "c2c3"
+    ],
+    "hints": [
+     "Use o peão da coluna c como apoio.",
+     "Jogue c3."
+    ],
+    "success": "O peão em c3 apoia d4. A Alapin muda a estrutura e as pretas podem reagir imediatamente com …d5.",
+    "reply": "d7d5",
+    "result": "Resposta demonstrada no tabuleiro"
+   }
+  ]
+ },
+ {
+  "id": "francesa-caro-brancas",
+  "title": "Francesa e Caro-Kann · Variante do Avanço",
+  "side": "w",
+  "takeaway": "Avançar e5 ganha espaço, mas o adversário pode atacar a base da cadeia em d4.",
+  "stages": [
+   {
+    "position": "@e2e4 e7e6 d2d4 d7d5",
+    "prompt": "Escolha a Variante do Avanço da Francesa e feche o centro.",
+    "moves": [
+     "e4e5"
+    ],
+    "hints": [
+     "O peão de e4 está sob tensão.",
+     "Avance de e4 a e5."
+    ],
+    "success": "e5 ganha espaço, mas a base da cadeia em d4 vira alvo de …c5.",
+    "reply": "c7c5",
+    "result": "Resposta demonstrada no tabuleiro"
+   },
+   {
+    "position": "@e2e4 e7e6 d2d4 d7d5 e4e5 c7c5",
+    "prompt": "Apoie d4 com um peão em resposta a …c5.",
+    "moves": [
+     "c2c3"
+    ],
+    "hints": [
+     "Procure um peão capaz de recapturar em d4.",
+     "Jogue c3."
+    ],
+    "success": "c3 sustenta d4. Repare que a luta é pela base da cadeia, mesmo que e5 seja o peão mais avançado."
+   },
+   {
+    "position": "@e2e4 c7c6 d2d4 d7d5",
+    "prompt": "Jogue a Variante do Avanço da Caro-Kann e observe a saída do bispo preto.",
+    "moves": [
+     "e4e5"
+    ],
+    "hints": [
+     "Use o mesmo princípio de ganho de espaço da Francesa.",
+     "Avance e4 para e5."
+    ],
+    "success": "Aqui o bispo de c8 pode sair para f5 antes de …e6. Essa é uma diferença importante para a Francesa.",
+    "reply": "c8f5",
+    "result": "Resposta demonstrada no tabuleiro"
+   }
+  ]
+ },
+ {
+  "id": "dama-brancas",
+  "title": "Gambito da Dama e Londres",
+  "side": "w",
+  "takeaway": "Compare criar pressão com c4 e desenvolver o bispo antes de fechar a diagonal com e3.",
+  "stages": [
+   {
+    "position": "@d2d4 d7d5",
+    "prompt": "Inicie o Gambito da Dama atacando d5 pelo flanco.",
+    "moves": [
+     "c2c4"
+    ],
+    "hints": [
+     "Um peão lateral pode atacar o peão central de d5.",
+     "Avance c2 a c4."
+    ],
+    "success": "c4 desafia d5. …e6 mantém a tensão e sustenta o peão preto.",
+    "reply": "e7e6",
+    "result": "Resposta demonstrada no tabuleiro"
+   },
+   {
+    "position": "@d2d4 d7d5 c2c4 d5c4",
+    "prompt": "No Gambito Aceito, abra a diagonal do bispo para poder recuperar c4.",
+    "moves": [
+     "e2e3"
+    ],
+    "hints": [
+     "O bispo de f1 precisa de uma diagonal livre.",
+     "Avance o peão de e2 só uma casa."
+    ],
+    "success": "e3 libera f1–c4. Observe se as pretas conseguem sustentar c4 antes de capturá-lo."
+   },
+   {
+    "position": "@d2d4 d7d5",
+    "prompt": "Entre no Sistema Londres tirando o bispo de c1 antes de jogar e3.",
+    "moves": [
+     "c1f4"
+    ],
+    "hints": [
+     "Imagine a diagonal do bispo depois de e3.",
+     "Leve o bispo a f4."
+    ],
+    "success": "Bf4 põe o bispo fora da futura cadeia de peões. Depois você pode reforçar d4 com e3 ou c3, conforme a resposta.",
+    "reply": "g8f6",
+    "result": "Resposta demonstrada no tabuleiro"
+   }
+  ]
+ },
+ {
+  "id": "escandinava-brancas",
+  "title": "Escandinava · Ganhar tempo sobre a dama",
+  "side": "w",
+  "takeaway": "Quando uma dama sai cedo, procure desenvolver com ataque, preservando o centro.",
+  "stages": [
+   {
+    "position": "@e2e4 d7d5",
+    "prompt": "Capture o peão avançado e observe a recaptura de dama.",
+    "moves": [
+     "e4d5"
+    ],
+    "hints": [
+     "O peão de e4 captura na diagonal.",
+     "Jogue exd5."
+    ],
+    "success": "exd5 remove a pressão imediata sobre e4. Após …Dxd5, a dama ficará exposta ao desenvolvimento do cavalo.",
+    "reply": "d8d5",
+    "result": "Resposta demonstrada no tabuleiro"
+   },
+   {
+    "position": "@e2e4 d7d5 e4d5 d8d5",
+    "prompt": "Desenvolva uma peça com ataque à dama em d5.",
+    "moves": [
+     "b1c3"
+    ],
+    "hints": [
+     "Um cavalo em c3 alcança d5.",
+     "Jogue Cc3."
+    ],
+    "success": "Cc3 ataca a dama, que precisa responder à ameaça. Você desenvolveu sem dar às pretas tempo livre para desenvolver.",
+    "reply": "d5a5",
+    "result": "Resposta demonstrada no tabuleiro"
+   },
+   {
+    "position": "@e2e4 d7d5 e4d5 d8d5 b1c3 d5a5",
+    "prompt": "Com a dama longe do centro, ocupe d4 e abra caminho para o bispo de c1.",
+    "moves": [
+     "d2d4"
+    ],
+    "hints": [
+     "O peão de d2 pode avançar duas casas.",
+     "Jogue d4."
+    ],
+    "success": "d4 ganha presença central. Depois, desenvolva os bispos e avalie quando rocar."
+   }
+  ]
+ },
+ {
+  "id": "e4-pretas",
+  "title": "Contra 1.e4 · Francesa, Caro-Kann e Escandinava",
+  "side": "b",
+  "takeaway": "Cada defesa disputa o centro de um jeito. Compare o tempo de …d5 e a saída do bispo de c8.",
+  "stages": [
+   {
+    "position": "@e2e4",
+    "prompt": "Comece a Francesa e prepare …d5 com o peão de e.",
+    "moves": [
+     "e7e6"
+    ],
+    "hints": [
+     "Você quer sustentar o futuro peão em d5.",
+     "Jogue …e6."
+    ],
+    "success": "…e6 prepara …d5. A mesma estrutura pode restringir o bispo de c8.",
+    "reply": "d2d4",
+    "result": "Resposta demonstrada no tabuleiro"
+   },
+   {
+    "position": "@e2e4 c7c6 d2d4 d7d5 e4e5",
+    "prompt": "Na Caro-Kann, desenvolva o bispo de c8 para a casa de onde ele mira c2.",
+    "moves": [
+     "c8f5"
+    ],
+    "hints": [
+     "A diagonal c8–f5 está livre.",
+     "Coloque o bispo em f5."
+    ],
+    "success": "…Bf5 tira o bispo antes de …e6. Em f5 ele mira c2 pela diagonal f5–e4–d3–c2."
+   },
+   {
+    "position": "@e2e4",
+    "prompt": "Escolha a Escandinava e confronte o peão de e4 imediatamente.",
+    "moves": [
+     "d7d5"
+    ],
+    "hints": [
+     "Desta vez, não prepare d5 com outro peão.",
+     "Avance d7 a d5."
+    ],
+    "success": "…d5 ataca e4 no primeiro lance. Depois de exd5, recapturar de dama permite Cc3 com tempo.",
+    "reply": "e4d5",
+    "result": "Resposta demonstrada no tabuleiro"
+   }
+  ]
+ },
+ {
+  "id": "siciliana-pretas",
+  "title": "Contra 1.e4 · Siciliana e Najdorf",
+  "side": "b",
+  "takeaway": "Na Siciliana, desafie d4 pelo flanco e desenvolva prestando atenção a e4 e à casa b5.",
+  "stages": [
+   {
+    "position": "@e2e4",
+    "prompt": "Comece a Siciliana atacando d4 pelo flanco.",
+    "moves": [
+     "c7c5"
+    ],
+    "hints": [
+     "Evite espelhar o peão em e4.",
+     "Jogue …c5."
+    ],
+    "success": "…c5 controla d4 e cria uma estrutura assimétrica.",
+    "reply": "g1f3",
+    "result": "Resposta demonstrada no tabuleiro"
+   },
+   {
+    "position": "@e2e4 c7c5 g1f3 d7d6 d2d4",
+    "prompt": "Capture o peão central branco com o peão da coluna c.",
+    "moves": [
+     "c5d4"
+    ],
+    "hints": [
+     "O peão de c5 ataca d4.",
+     "Jogue …cxd4."
+    ],
+    "success": "A troca abre a coluna c para as pretas e deixa um peão central a menos para as brancas.",
+    "reply": "f3d4",
+    "result": "Resposta demonstrada no tabuleiro"
+   },
+   {
+    "position": "@e2e4 c7c5 g1f3 d7d6 d2d4 c5d4 f3d4 g8f6 b1c3",
+    "prompt": "Jogue o lance que caracteriza a Najdorf e controla b5.",
+    "moves": [
+     "a7a6"
+    ],
+    "hints": [
+     "Observe os saltos do cavalo branco e para onde o peão de a pode avançar.",
+     "Leve o peão de a7 a a6."
+    ],
+    "success": "…a6 controla b5 e prepara a possibilidade de …b5. As brancas ainda têm várias escolhas de desenvolvimento."
+   }
+  ]
+ },
+ {
+  "id": "d4-pretas",
+  "title": "Contra 1.d4 · Eslava, Recusado e Nimzo-Índia",
+  "side": "b",
+  "takeaway": "Escolha uma estrutura e compare o que cada uma permite ao bispo de c8.",
+  "stages": [
+   {
+    "position": "@d2d4 d7d5 c2c4",
+    "prompt": "Entre na Eslava, sustentando d5 com o peão de c e mantendo livre a diagonal do bispo de c8.",
+    "moves": [
+     "c7c6"
+    ],
+    "hints": [
+     "O peão de c7 pode proteger d5 da casa c6.",
+     "Jogue …c6."
+    ],
+    "success": "…c6 sustenta d5 e deixa o bispo de c8 livre para sair por f5."
+   },
+   {
+    "position": "@d2d4 d7d5 c2c4",
+    "prompt": "Agora entre no Gambito da Dama Recusado sustentando d5 com o peão de e.",
+    "moves": [
+     "e7e6"
+    ],
+    "hints": [
+     "O peão de e7 pode proteger d5 da casa e6.",
+     "Jogue …e6."
+    ],
+    "success": "…e6 defende d5, mas o bispo de c8 fica atrás da cadeia. …c5 pode desafiar o centro mais tarde."
+   },
+   {
+    "position": "@d2d4 g8f6 c2c4 e7e6 b1c3",
+    "prompt": "Entre na Nimzo-Índia com o bispo de f8 pressionando o cavalo de c3.",
+    "moves": [
+     "f8b4"
+    ],
+    "hints": [
+     "Em uma diagonal, o bispo pode atacar c3 através de b4.",
+     "Jogue …Bb4."
+    ],
+    "success": "…Bb4 crava o cavalo em c3 contra o rei. O cavalo fica limitado na disputa por e4."
+   }
+  ]
+ },
+ {
+  "id": "flancos",
+  "title": "Inglesa, Réti e Índia do Rei",
+  "side": "wb",
+  "takeaway": "É possível disputar o centro com as peças e com peões de flanco. Confira quais casas você controla antes de avançar.",
+  "stages": [
+   {
+    "position": "@c2c4 e7e5",
+    "prompt": "Na Inglesa, desenvolva o cavalo de b1 para disputar d5.",
+    "moves": [
+     "b1c3"
+    ],
+    "hints": [
+     "O cavalo em c3 alcança d5.",
+     "Jogue Cc3."
+    ],
+    "success": "Cc3 apoia o controle de d5 que c4 começou. O centro pode continuar flexível.",
+    "reply": "g8f6",
+    "result": "Resposta demonstrada no tabuleiro"
+   },
+   {
+    "position": "@g1f3 d7d5",
+    "prompt": "Na Réti, desafie o peão preto de d5 com seu peão de c.",
+    "moves": [
+     "c2c4"
+    ],
+    "hints": [
+     "c4 ataca d5 pela diagonal.",
+     "Avance duas casas de c2 a c4."
+    ],
+    "success": "c4 pressiona d5 sem ocupar d4. Esta é uma maneira de disputar o centro pelos flancos."
+   },
+   {
+    "position": "@d2d4 g8f6 c2c4 g7g6 b1c3 f8g7 e2e4",
+    "prompt": "Jogue de pretas. Na Índia do Rei, apronte o centro para …e5 com seu peão de d.",
+    "moves": [
+     "d7d6"
+    ],
+    "hints": [
+     "De d6, o peão de d pode apoiar e5.",
+     "Jogue …d6."
+    ],
+    "success": "…d6 prepara …e5. Compare com …d5, ruptura característica da Grünfeld em posições apropriadas."
+   }
+  ]
+ }
+];
+academyModules.push(...repertoireModules);
 let academyModule=academyModules[0],openingActive=false;
 let academyCompleted={};
 try{academyCompleted=JSON.parse(localStorage.getItem("xadrez-academia-30")||"{}")||{}}catch{}
 function refreshTrack(){
  const select=$("academyTrack");
  select.replaceChildren();
- for(const module of academyModules){
-  const option=document.createElement("option");
-  option.value=module.id;
-  option.textContent=module.title+(academyCompleted[module.id]?" ✓":"");
-  select.appendChild(option);
+ const groups=[
+  ["Trilha de aprendizado",academyModules.filter(module=>!module.side)],
+  ["Aberturas · Brancas",repertoireModules.filter(module=>module.side==="w")],
+  ["Aberturas · Pretas",repertoireModules.filter(module=>module.side==="b")],
+  ["Aberturas · Ambos os lados",repertoireModules.filter(module=>module.side==="wb")]
+ ];
+ for(const [label,modules] of groups){
+  const group=document.createElement("optgroup");
+  group.label=label;
+  for(const module of modules){
+   const option=document.createElement("option");
+   option.value=module.id;
+   option.textContent=module.title+(academyCompleted[module.id]?" ✓":"");
+   group.appendChild(option);
+  }
+  select.appendChild(group);
  }
  select.value=academyModule.id;
 }
 function fromUci(position,uci){return mv(position,uci.slice(0,4)+uci.slice(4).toUpperCase())}
-function fromLine(line){
+function fromLine(line,notation=[]){
  let position=fen(DF);
- for(const uci of line.split(" ").filter(Boolean))position=ap(position,fromUci(position,uci));
+ for(const [i,uci] of line.split(" ").filter(Boolean).entries()){
+  const move=fromUci(position,uci);
+  if(!move)throw Error("Lance inválido na abertura: "+uci);
+  notation.push((i%2?"":Math.floor(i/2)+1+". ")+nt(position,move));
+  position=ap(position,move);
+ }
  return position;
 }
 let guidedActive=false,guidedStage=0,guidedHintIndex=0,guidedSolved=false;
@@ -729,7 +1226,11 @@ function openGuidedStage(index){
  guidedSolved=false;
  const stage=academyModule.stages[index];
  stopCoach();
- S=stage.position.startsWith("@")?fromLine(stage.position.slice(1)):fen(stage.position);
+ const notation=[];
+ S=stage.position.startsWith("@")?fromLine(stage.position.slice(1),notation):fen(stage.position);
+ flip=!!academyModule.side&&S.t==="b";
+ $("guidedLine").hidden=!academyModule.side;
+ $("guidedLine").textContent=academyModule.side?(S.t==="w"?"Você joga de brancas":"Você joga de pretas")+(notation.length?" · "+notation.join(" "):""):"";
  coachPosition=S;coachAttempt=null;
  $("coach").disabled=false;
  $("coachFeedback").textContent="";
@@ -853,7 +1354,9 @@ const openingBook={
   "plan": "Compare ocupar o centro com o peão do rei ou da dama.",
   "choices": [
    "e2e4",
-   "d2d4"
+   "d2d4",
+   "c2c4",
+   "g1f3"
   ]
  },
  "e2e4": {
@@ -863,7 +1366,8 @@ const openingBook={
    "e7e5",
    "c7c5",
    "e7e6",
-   "c7c6"
+   "c7c6",
+   "d7d5"
   ]
  },
  "e2e4 e7e5": {
@@ -912,7 +1416,9 @@ const openingBook={
  "e2e4 e7e5 g1f3 b8c6 f1c4 f8c5 c2c3": {
   "title": "Plano de ruptura",
   "plan": "As pretas podem jogar …Cf6 e pressionar e4. Antes de avançar d4, confira o centro e a segurança do rei.",
-  "choices": []
+  "choices": [
+   "g8f6"
+  ]
  },
  "e2e4 e7e5 g1f3 b8c6 f1c4 g8f6": {
   "title": "Dois Cavalos",
@@ -922,7 +1428,9 @@ const openingBook={
  "e2e4 e7e5 g1f3 b8c6 f1b5": {
   "title": "Espanhola",
   "plan": "O bispo pressiona c6. Roque e d4 são planos comuns, conforme a resposta preta.",
-  "choices": []
+  "choices": [
+   "a7a6"
+  ]
  },
  "e2e4 c7c5": {
   "title": "Siciliana",
@@ -935,12 +1443,17 @@ const openingBook={
  "e2e4 c7c5 g1f3": {
   "title": "Siciliana · preparação da variante aberta",
   "plan": "Após d4 e …cxd4, o cavalo pode recuperar o peão em d4.",
-  "choices": []
+  "choices": [
+   "d7d6"
+  ]
  },
  "e2e4 c7c5 c2c3": {
   "title": "Siciliana Alapin",
   "plan": "c3 apoia d4. As pretas podem reagir com …d5 ou …Cf6.",
-  "choices": []
+  "choices": [
+   "d7d5",
+   "g8f6"
+  ]
  },
  "e2e4 e7e6": {
   "title": "Francesa",
@@ -959,7 +1472,10 @@ const openingBook={
  "e2e4 e7e6 d2d4 d7d5": {
   "title": "Francesa · tensão central",
   "plan": "e5 fecha o centro. exd5 muda a estrutura. Quando o centro fecha, …c5 pressiona d4.",
-  "choices": []
+  "choices": [
+   "e4e5",
+   "e4d5"
+  ]
  },
  "e2e4 c7c6": {
   "title": "Caro-Kann",
@@ -978,7 +1494,10 @@ const openingBook={
  "e2e4 c7c6 d2d4 d7d5": {
   "title": "Caro-Kann · disputa de e4",
   "plan": "Compare a casa c8 com a Francesa. Aqui o bispo pode sair antes de …e6.",
-  "choices": []
+  "choices": [
+   "e4e5",
+   "b1c3"
+  ]
  },
  "d2d4": {
   "title": "Peão da dama",
@@ -1008,7 +1527,9 @@ const openingBook={
  "d2d4 d7d5 c2c4 d5c4": {
   "title": "Gambito da Dama Aceito",
   "plan": "As brancas podem recuperar c4 após e3. As pretas cedem presença no centro ao aceitar.",
-  "choices": []
+  "choices": [
+   "e2e3"
+  ]
  },
  "d2d4 d7d5 c2c4 e7e6": {
   "title": "Gambito da Dama Recusado",
@@ -1023,7 +1544,9 @@ const openingBook={
  "d2d4 d7d5 c1f4": {
   "title": "Sistema Londres",
   "plan": "O bispo sai antes de e3. c3 pode defender d4, mas fique atento à pressão em b2.",
-  "choices": []
+  "choices": [
+   "g8f6"
+  ]
  },
  "d2d4 g8f6": {
   "title": "Defesas Índias",
@@ -1043,19 +1566,357 @@ const openingBook={
  "d2d4 g8f6 c2c4 g7g6": {
   "title": "Fianqueto de rei",
   "plan": "Após Cc3 Bg7 e e4, …d6 tende à Índia do Rei e …d5 à Grünfeld.",
-  "choices": []
+  "choices": [
+   "b1c3"
+  ]
  },
  "d2d4 g8f6 c2c4 e7e6": {
   "title": "Estruturas de …e6",
   "plan": "Após Cc3, …Bb4 inicia a Nimzo-Índia. …d5 permite transposições.",
+  "choices": [
+   "b1c3"
+  ]
+ },
+ "c2c4": {
+  "title": "Abertura Inglesa",
+  "plan": "Em c4, o peão controla d5. As pretas podem ocupar o centro com …e5 ou copiar com …c5.",
+  "choices": [
+   "e7e5",
+   "c7c5"
+  ]
+ },
+ "c2c4 e7e5": {
+  "title": "Inglesa · Siciliana invertida",
+  "plan": "As pretas ocupam e5. As brancas podem somar a pressão de Cc3 à do peão em c4.",
+  "choices": [
+   "b1c3"
+  ]
+ },
+ "c2c4 e7e5 b1c3": {
+  "title": "Inglesa · Desenvolvimento",
+  "plan": "Cc3 controla d5. As pretas podem desenvolver …Cf6 e esperar para definir os peões.",
+  "choices": []
+ },
+ "c2c4 c7c5": {
+  "title": "Inglesa Simétrica",
+  "plan": "Os peões se espelham e disputam d5 e d4. Desenvolva e veja quem consegue romper primeiro.",
+  "choices": [
+   "g1f3"
+  ]
+ },
+ "c2c4 c7c5 g1f3": {
+  "title": "Inglesa Simétrica · Cavalo em f3",
+  "plan": "Cf3 desenvolve e apoia d4. O próximo avanço depende da reação das pretas.",
+  "choices": []
+ },
+ "g1f3": {
+  "title": "Abertura Réti",
+  "plan": "Cf3 controla e5 e deixa seus peões centrais livres. Compare como responder a …d5.",
+  "choices": [
+   "d7d5"
+  ]
+ },
+ "g1f3 d7d5": {
+  "title": "Réti · Resposta a …d5",
+  "plan": "Você pode desafiar d5 com c4 ou construir uma posição de fianqueto com g3.",
+  "choices": [
+   "c2c4",
+   "g2g3"
+  ]
+ },
+ "g1f3 d7d5 c2c4": {
+  "title": "Réti · Pressão em d5",
+  "plan": "c4 ataca d5. As pretas podem avançar o peão a d4, mantê-lo ou capturar em c4.",
+  "choices": []
+ },
+ "g1f3 d7d5 g2g3": {
+  "title": "Fianqueto de rei",
+  "plan": "g3 prepara Bg2. O bispo pressiona o centro à distância e o rei pode rocar cedo.",
+  "choices": []
+ },
+ "e2e4 d7d5": {
+  "title": "Defesa Escandinava",
+  "plan": "…d5 confronta e4 imediatamente. Depois de exd5, observe a escolha de recaptura.",
+  "choices": [
+   "e4d5"
+  ]
+ },
+ "e2e4 d7d5 e4d5": {
+  "title": "Escandinava · Após exd5",
+  "plan": "…Dxd5 recupera o peão já. …Cf6 desenvolve primeiro e pode buscar o peão depois.",
+  "choices": [
+   "d8d5",
+   "g8f6"
+  ]
+ },
+ "e2e4 d7d5 e4d5 d8d5": {
+  "title": "Escandinava com …Dxd5",
+  "plan": "As brancas podem ganhar um tempo desenvolvendo Cc3 com ataque à dama.",
+  "choices": [
+   "b1c3"
+  ]
+ },
+ "e2e4 d7d5 e4d5 g8f6": {
+  "title": "Escandinava com …Cf6",
+  "plan": "As pretas priorizam o desenvolvimento e pressionam d5 sem expor a dama.",
+  "choices": []
+ },
+ "e2e4 e7e5 g1f3 b8c6 f1b5 a7a6": {
+  "title": "Espanhola · Defesa Morphy",
+  "plan": "…a6 pergunta ao bispo se vai recuar ou trocar pelo cavalo.",
+  "choices": [
+   "b5a4",
+   "b5c6"
+  ]
+ },
+ "e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4": {
+  "title": "Espanhola · Bispo preservado",
+  "plan": "Ba4 mantém o bispo na diagonal e deixa as brancas prontas para rocar após …Cf6.",
+  "choices": []
+ },
+ "e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5c6": {
+  "title": "Espanhola · Variante das Trocas",
+  "plan": "Bxc6 troca o bispo pelo cavalo. Após …dxc6, as pretas aceitam peões dobrados e conservam o par de bispos.",
+  "choices": []
+ },
+ "e2e4 e7e5 g1f3 b8c6 f1c4 f8c5 c2c3 g8f6": {
+  "title": "Italiana · Pressão sobre e4",
+  "plan": "Apesar da ameaça a e4, as brancas podem jogar d4 para ocupar o centro com apoio de c3.",
+  "choices": [
+   "d2d4"
+  ]
+ },
+ "e2e4 e7e5 g1f3 b8c6 f1c4 f8c5 c2c3 g8f6 d2d4": {
+  "title": "Italiana · Ruptura em d4",
+  "plan": "d4 desafia e5 e ataca o bispo de c5. Se …exd4, o peão de c3 pode recapturar.",
+  "choices": []
+ },
+ "e2e4 c7c5 g1f3 d7d6": {
+  "title": "Siciliana · Estrutura com …d6",
+  "plan": "…d6 controla e5. As brancas podem escolher d4 para abrir o centro.",
+  "choices": [
+   "d2d4"
+  ]
+ },
+ "e2e4 c7c5 g1f3 d7d6 d2d4": {
+  "title": "Siciliana Aberta · Ruptura",
+  "plan": "O peão branco de d4 desafia c5. A troca abre a coluna c para as pretas.",
+  "choices": [
+   "c5d4"
+  ]
+ },
+ "e2e4 c7c5 g1f3 d7d6 d2d4 c5d4": {
+  "title": "Siciliana Aberta · Captura",
+  "plan": "As pretas trocam o peão de flanco pelo peão central de d4. O cavalo branco pode recapturar.",
+  "choices": [
+   "f3d4"
+  ]
+ },
+ "e2e4 c7c5 g1f3 d7d6 d2d4 c5d4 f3d4": {
+  "title": "Siciliana Aberta · Centralização",
+  "plan": "Cxd4 centraliza o cavalo branco. …Cf6 desenvolve e pressiona e4.",
+  "choices": [
+   "g8f6"
+  ]
+ },
+ "e2e4 c7c5 g1f3 d7d6 d2d4 c5d4 f3d4 g8f6": {
+  "title": "Siciliana Aberta · Pressão em e4",
+  "plan": "O cavalo preto pressiona e4. Cc3 defende o peão e desenvolve.",
+  "choices": [
+   "b1c3"
+  ]
+ },
+ "e2e4 c7c5 g1f3 d7d6 d2d4 c5d4 f3d4 g8f6 b1c3": {
+  "title": "Siciliana · Escolha da variante",
+  "plan": "As pretas podem dar início à Najdorf com …a6 ou ao Dragão com …g6.",
+  "choices": [
+   "a7a6",
+   "g7g6"
+  ]
+ },
+ "e2e4 c7c5 g1f3 d7d6 d2d4 c5d4 f3d4 g8f6 b1c3 a7a6": {
+  "title": "Siciliana Najdorf",
+  "plan": "…a6 controla b5 e deixa aberta a possibilidade de …b5.",
+  "choices": []
+ },
+ "e2e4 c7c5 g1f3 d7d6 d2d4 c5d4 f3d4 g8f6 b1c3 g7g6": {
+  "title": "Siciliana Dragão",
+  "plan": "…g6 prepara …Bg7 e pressiona a grande diagonal.",
+  "choices": []
+ },
+ "e2e4 c7c5 c2c3 d7d5": {
+  "title": "Alapin · Contra-ataque imediato",
+  "plan": "…d5 desafia e4 antes de as brancas montarem o centro com d4.",
+  "choices": []
+ },
+ "e2e4 c7c5 c2c3 g8f6": {
+  "title": "Alapin · Cavalo ataca e4",
+  "plan": "…Cf6 pressiona o peão. e5 pode ganhar espaço atacando o cavalo.",
+  "choices": []
+ },
+ "e2e4 e7e6 d2d4 d7d5 e4e5": {
+  "title": "Francesa · Avanço",
+  "plan": "e5 ganha espaço. …c5 contra-ataca a base branca em d4.",
+  "choices": [
+   "c7c5"
+  ]
+ },
+ "e2e4 e7e6 d2d4 d7d5 e4e5 c7c5": {
+  "title": "Francesa · Ruptura em c5",
+  "plan": "…c5 força as brancas a decidir como sustentar d4. c3 é uma resposta típica.",
+  "choices": []
+ },
+ "e2e4 e7e6 d2d4 d7d5 e4d5": {
+  "title": "Francesa · Troca",
+  "plan": "A troca dá às pretas a recaptura com o peão de e6 e pode levar a uma estrutura simétrica.",
+  "choices": []
+ },
+ "e2e4 c7c6 d2d4 d7d5 e4e5": {
+  "title": "Caro-Kann · Avanço",
+  "plan": "e5 fecha o centro. O bispo de c8 ainda tem a diagonal para f5.",
+  "choices": [
+   "c8f5"
+  ]
+ },
+ "e2e4 c7c6 d2d4 d7d5 e4e5 c8f5": {
+  "title": "Caro-Kann · Bispo fora da cadeia",
+  "plan": "…Bf5 ativa o bispo antes de …e6. Compare com o bispo da Francesa.",
+  "choices": []
+ },
+ "e2e4 c7c6 d2d4 d7d5 b1c3": {
+  "title": "Caro-Kann · Desenvolvimento com Cc3",
+  "plan": "Cc3 defende e4. Após …dxe4, o cavalo pode recapturar.",
+  "choices": []
+ },
+ "d2d4 d7d5 c2c4 d5c4 e2e3": {
+  "title": "Gambito Aceito · Preparar a recaptura",
+  "plan": "e3 permite ao bispo de f1 mirar c4. Confira se as pretas conseguem sustentar o peão.",
+  "choices": []
+ },
+ "d2d4 d7d5 c1f4 g8f6": {
+  "title": "Londres · Desenvolvimento preto",
+  "plan": "…Cf6 controla e4. As brancas podem consolidar com e3 e escolher a casa do cavalo.",
+  "choices": []
+ },
+ "d2d4 g8f6 c2c4 e7e6 b1c3": {
+  "title": "Índias · Cavalo em c3",
+  "plan": "Cc3 apoia e4. Compare a cravada …Bb4 com a ocupação do centro por …d5.",
+  "choices": [
+   "f8b4",
+   "d7d5"
+  ]
+ },
+ "d2d4 g8f6 c2c4 e7e6 b1c3 f8b4": {
+  "title": "Defesa Nimzo-Índia",
+  "plan": "…Bb4 crava o cavalo de c3 e disputa indiretamente a casa e4.",
+  "choices": []
+ },
+ "d2d4 g8f6 c2c4 e7e6 b1c3 d7d5": {
+  "title": "Transposição ao Gambito Recusado",
+  "plan": "…d5 reforça o centro. A mesma posição pode surgir pela ordem de lances do Gambito da Dama.",
+  "choices": []
+ },
+ "d2d4 g8f6 c2c4 g7g6 b1c3": {
+  "title": "Fianqueto · Escolha das pretas",
+  "plan": "…Bg7 segue o fianqueto. …d5 entra na Grünfeld e desafia o centro de imediato.",
+  "choices": [
+   "d7d5",
+   "f8g7"
+  ]
+ },
+ "d2d4 g8f6 c2c4 g7g6 b1c3 d7d5": {
+  "title": "Defesa Grünfeld",
+  "plan": "As pretas desafiam c4 e entram numa luta contra o centro branco após trocas.",
+  "choices": []
+ },
+ "d2d4 g8f6 c2c4 g7g6 b1c3 f8g7": {
+  "title": "Fianqueto · Bispo em g7",
+  "plan": "Depois de e4, …d6 prepara a ruptura …e5 da Índia do Rei.",
+  "choices": [
+   "e2e4"
+  ]
+ },
+ "d2d4 g8f6 c2c4 g7g6 b1c3 f8g7 e2e4": {
+  "title": "Índia do Rei · Centro branco",
+  "plan": "As brancas ocupam e4 e d4. As pretas podem preparar …e5 com …d6.",
+  "choices": [
+   "d7d6"
+  ]
+ },
+ "d2d4 g8f6 c2c4 g7g6 b1c3 f8g7 e2e4 d7d6": {
+  "title": "Índia do Rei · Preparação",
+  "plan": "…d6 sustenta um futuro peão em e5. A ruptura preta questiona o espaço branco.",
+  "choices": []
+ },
+ "e2e4 d7d5 e4d5 d8d5 b1c3": {
+  "title": "Escandinava · Ataque à dama",
+  "plan": "Cc3 desenvolve com ataque a d5. A dama pode recuar para d8 ou procurar a5.",
+  "choices": [
+   "d5a5",
+   "d5d8"
+  ]
+ },
+ "e2e4 d7d5 e4d5 d8d5 b1c3 d5a5": {
+  "title": "Escandinava · Dama em a5",
+  "plan": "As brancas podem ocupar o centro com d4 e desenvolver o bispo de c1.",
+  "choices": []
+ },
+ "e2e4 d7d5 e4d5 d8d5 b1c3 d5d8": {
+  "title": "Escandinava · Dama de volta",
+  "plan": "As pretas devolvem a dama à posição inicial, evitando exposição no flanco.",
   "choices": []
  }
 };
+const openingTopics=[
+ ["e2e4 e7e5 g1f3 b8c6 f1c4","Italiana","italiana"],
+ ["e2e4 e7e5 g1f3 b8c6 f1b5","Espanhola","espanhol-e-petroff"],
+ ["e2e4 e7e5 g1f3 g8f6","Petroff","espanhol-e-petroff"],
+ ["e2e4 c7c5","Siciliana","siciliana-brancas"],
+ ["e2e4 c7c5 g1f3 d7d6 d2d4 c5d4 f3d4 g8f6 b1c3 a7a6","Najdorf","siciliana-pretas"],
+ ["e2e4 e7e6","Francesa","francesa-caro-brancas"],
+ ["e2e4 c7c6","Caro-Kann","francesa-caro-brancas"],
+ ["e2e4 d7d5","Escandinava","escandinava-brancas"],
+ ["d2d4 d7d5 c2c4","Gambito da Dama","dama-brancas"],
+ ["d2d4 d7d5 c2c4 c7c6","Eslava","d4-pretas"],
+ ["d2d4 d7d5 c1f4","Sistema Londres","dama-brancas"],
+ ["d2d4 g8f6 c2c4 e7e6 b1c3 f8b4","Nimzo-Índia","d4-pretas"],
+ ["d2d4 g8f6 c2c4 g7g6","Índia do Rei e Grünfeld","flancos"],
+ ["c2c4","Inglesa","flancos"],
+ ["g1f3","Réti","flancos"]
+];
+const openingReplies={
+ "e2e4 c7c5":"siciliana-pretas",
+ "e2e4 e7e6":"e4-pretas",
+ "e2e4 c7c6":"e4-pretas",
+ "e2e4 d7d5":"e4-pretas",
+ "d2d4 d7d5 c2c4":"d4-pretas"
+};
+function showOpeningTopics(){
+ const select=$("openingJump");
+ for(const [path,title] of openingTopics){
+  const option=document.createElement("option");
+  option.value=path;
+  option.textContent=title;
+  select.appendChild(option);
+ }
+}
 let openingPath=[];
 function renderOpening(){
  const path=openingPath.join(" ");
  const {title,plan,choices}=openingBook[path];
- S=fromLine(path);
+ const notation=[];
+ S=fromLine(path,notation);
+ flip=false;
+ const topic=openingTopics.filter(([line])=>path===line||path.startsWith(line+" ")).sort((a,b)=>b[0].length-a[0].length)[0];
+ $("openingJump").value=topic?.[0]??"";
+ $("openingLine").hidden=!notation.length;
+ $("openingLine").textContent=notation.join(" ");
+ const replyModule=topic?openingReplies[topic[0]]:null;
+ $("practiceOpening").hidden=!topic;
+ $("practiceOpening").textContent=replyModule?"Treinar de brancas":"Treinar esta abertura";
+ $("practiceOpening").onclick=topic?()=>setStudyView("lessons",topic[2]):null;
+ $("practiceOpeningReply").hidden=!replyModule;
+ $("practiceOpeningReply").onclick=replyModule?()=>setStudyView("lessons",replyModule):null;
  last=null;sel=-1;tg=[];hint=null;
  $("openingTitle").textContent=title;
  $("openingPlan").textContent=plan;
@@ -1098,6 +1959,11 @@ $("openingToggle").onclick=()=>{
  showGuidedPanel(false);
  renderOpening();
 };
+$("openingJump").onchange=()=>{
+ openingPath=$("openingJump").value.split(" ").filter(Boolean);
+ renderOpening();
+};
+showOpeningTopics();
 $("openingBack").onclick=()=>{openingPath.pop();renderOpening()};
 $("openingReset").onclick=()=>{openingPath=[];renderOpening()};
 let studyView="theory",legacyLessonIndex=0,tacticLessonIndex=null;
@@ -1124,6 +1990,7 @@ function setStudyView(view,moduleId){
  showGuidedPanel(false);
  if(reading)return;
  if(practice){
+  flip=false;
   const first=LL.indexOf(D.find(([group])=>group===tacticsGroup)[1][0]);
   $("ls").value=tacticLessonIndex??first;
   $("ls").onchange();
@@ -1142,6 +2009,7 @@ $("demosToggle").onclick=()=>{
  if(!guidedActive&&!openingActive)return;
  stopCoach();
  guidedActive=false;openingActive=false;
+ flip=false;
  $("ls").value=legacyLessonIndex;
  $("ls").onchange();
  showGuidedPanel(false);

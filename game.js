@@ -704,6 +704,76 @@ academyModules.splice(4,0,{
 });
 const repertoireModules=[
  {
+  "id": "italiana-planos",
+  "title": "Italiana · Leia a posição",
+  "side": "wb",
+  "takeaway": "Na Italiana, observe três coisas antes de decidir: o avanço d4 tem apoio? O rei pode rocar? Um ataque ao centro ganha tempo sobre uma peça?",
+  "stages": [
+    {
+      "position": "@e2e4 e7e5 g1f3 b8c6",
+      "prompt": "Você quer preparar o roque e apontar uma segunda peça para o campo adversário. Em que diagonal o bispo de f1 passa a mirar o ponto f7?",
+      "moves": [
+        "f1c4"
+      ],
+      "hints": [
+        "Trace a diagonal que termina em f7. Qual casa dela o bispo já alcança?",
+        "Conte o caminho de f1 até c4."
+      ],
+      "success": "De c4 o bispo olha para f7, defendido apenas pelo rei. Isso dá um alvo para os próximos lances. Capturar agora exigiria mais apoio.",
+      "reply": "f8c5",
+      "replyNote": "O bispo preto também sai com um alvo: de c5 ele mira f2. Os dois lados já desenvolveram duas peças.",
+      "alternatives": {
+        "f1b5": "Bb5 é a Espanhola. Em b5 o bispo pressiona o cavalo de c6. Qual diagonal conduz ao alvo desta aula?"
+      }
+    },
+    {
+      "position": "@e2e4 e7e5 g1f3 b8c6 f1c4 f8c5",
+      "prompt": "As brancas querem jogar d4. Se o peão de e5 capturar lá, qual peão branco poderia estar pronto para recapturar? Prepare esse apoio.",
+      "moves": [
+        "c2c3"
+      ],
+      "hints": [
+        "Um peão branco em c3 controla d4.",
+        "Experimente avançar o peão de c2 uma casa."
+      ],
+      "success": "c3 prepara uma dupla de peões em e4 e d4. Há um custo: o cavalo de b1 perde a casa c3 por enquanto.",
+      "reply": "g8f6",
+      "replyNote": "As pretas desenvolvem o cavalo com pressão sobre e4. Agora o momento da ruptura importa.",
+      "alternatives": {
+        "b1c3": "Cc3 desenvolve uma peça, mas ocupa a casa de que o peão c precisa para apoiar d4."
+      }
+    },
+    {
+      "position": "@e2e4 e7e5 g1f3 b8c6 f1c4 f8c5 c2c3 g8f6",
+      "prompt": "O cavalo preto acaba de atacar e4. Use o peão apoiado por c3 para atacar o bispo de c5 e disputar o centro.",
+      "moves": [
+        "d2d4"
+      ],
+      "hints": [
+        "O peão precisa atacar c5 a partir de uma casa central.",
+        "Avance o peão de d2 duas casas."
+      ],
+      "success": "d4 ataca o bispo e o peão de e5 de uma vez. O apoio de c3 faz diferença se as pretas trocarem peões.",
+      "reply": "e5d4",
+      "replyNote": "Depois de …exd4, olhe para c3: aquele peão pode recapturar em d4 e voltar a atacar o bispo."
+    },
+    {
+      "position": "@e2e4 e7e5 g1f3 b8c6 f1c4 f8c5 d2d3 g8f6 b1c3",
+      "prompt": "Agora você joga de pretas. As brancas escolheram d3 e o centro está fechado por enquanto. Aproveite o tempo para proteger o rei e ativar a torre em um só lance.",
+      "moves": [
+        "e8g8"
+      ],
+      "hints": [
+        "Observe as casas entre o rei e a torre de h8.",
+        "Toque no rei em e8 e depois em g8 para fazer o roque."
+      ],
+      "success": "Com o roque curto, o rei chega a g8, atrás dos seus peões, e a torre entra em f8. Você pode preparar …d5 com o rei mais seguro.",
+      "reply": "e1g1",
+      "replyNote": "As brancas também rocam. Compare os reis com a posição inicial e observe como as duas torres ficaram mais perto do centro."
+    }
+  ]
+},
+ {
   "id": "italiana",
   "title": "Italiana · Construir o centro",
   "side": "w",
@@ -1231,7 +1301,15 @@ function showGuidedPanel(enabled){
  $("demosToggle").setAttribute("aria-pressed",String(studyView==="demos"));
  $("openingToggle").setAttribute("aria-pressed",String(openingActive));
 }
+let missedStages=new Set(), reviewQueue=null, pendingReply=null;
+function startGuidedLesson(){
+ missedStages.clear();
+ reviewQueue=null;
+ openGuidedStage(0);
+}
 function openGuidedStage(index){
+ pendingReply=null;
+ $("guidedReview").hidden=true;
  guidedStage=index;
  guidedHintIndex=0;
  guidedSolved=false;
@@ -1277,13 +1355,17 @@ function guidedClick(square){
  sel=-1;tg=[];
  if(!solved){
   const escape=replies.find(reply=>next.b[reply.f]?.[1]==="K");
-  const feedback=targets?nt(S,move)+". "+ex(S,move,true)+" Volte ao objetivo: "+stage.hints[0]:!check?"Esse lance não dá xeque. Procure uma casa de onde a torre ataque o rei.":escape?"É xeque, mas o rei pode escapar para "+SQ(escape.t)+".":"É xeque, mas as peças podem responder com "+nt(next,replies[0])+".";
+  if(academyModule.side)missedStages.add(guidedStage);
+  const alternative=stage.alternatives?.[SQ(move.f)+SQ(move.t)];
+  const feedback=alternative??(targets?nt(S,move)+". "+ex(S,move,true)+" Volte ao objetivo: "+stage.hints[0]:!check?"Esse lance não dá xeque. Procure uma casa de onde a torre ataque o rei.":escape?"É xeque, mas o rei pode escapar para "+SQ(escape.t)+".":"É xeque, mas as peças podem responder com "+nt(next,replies[0])+".");
   $("guidedFeedback").textContent=feedback;
   draw();
   return;
  }
  S=next;last=move;
- if(stage.reply){
+ if(stage.reply && academyModule.side){
+  pendingReply=stage.reply;
+ }else if(stage.reply){
   last=mv(S,stage.reply);
   S=ap(S,last);
  }
@@ -1291,7 +1373,8 @@ function guidedClick(square){
  $("guidedFeedback").textContent=stage.success;
  $("guidedHint").disabled=true;
  $("guidedNext").disabled=false;
- $("st").textContent=stage.result??(stage.reply?"Veja a resposta no tabuleiro":check&&!replies.length?"Xeque-mate":"Objetivo alcançado");
+ if(pendingReply)$("guidedNext").textContent="Ver resposta das "+(S.t==="w"?"brancas":"pretas");
+ $("st").textContent=pendingReply?"Seu lance · "+nt(coachPosition,move):stage.result??(stage.reply?"Veja a resposta no tabuleiro":check&&!replies.length?"Xeque-mate":"Objetivo alcançado");
  draw();
 }
 $("guidedToggle").onclick=()=>{
@@ -1301,25 +1384,45 @@ $("guidedToggle").onclick=()=>{
  openingActive=false;
  guidedActive=true;
  showGuidedPanel(true);
- openGuidedStage(0);
+ startGuidedLesson();
 };
 $("guidedHint").onclick=()=>{
+ if(academyModule.side)missedStages.add(guidedStage);
  const hints=academyModule.stages[guidedStage].hints;
  $("guidedFeedback").textContent=hints[guidedHintIndex];
  guidedHintIndex=Math.min(guidedHintIndex+1,hints.length-1);
 };
 $("guidedNext").onclick=()=>{
  if(!guidedSolved)return;
- if(guidedStage+1<academyModule.stages.length){openGuidedStage(guidedStage+1);return}
+ if(pendingReply){
+  const stage=academyModule.stages[guidedStage];
+  const reply=fromUci(S,pendingReply);
+  const label=nt(S,reply);
+  S=ap(S,reply);last=reply;pendingReply=null;
+  $("guidedFeedback").textContent=stage.replyNote??("Resposta: "+label+". "+stage.success);
+  $("st").textContent="Resposta · "+label;
+  $("guidedNext").textContent=reviewQueue?(reviewQueue.length?"Próximo desafio":"Concluir revisão"):guidedStage+1===academyModule.stages.length?"Concluir aula":"Próxima etapa";
+  draw();return;
+ }
+ if(reviewQueue?.length){openGuidedStage(reviewQueue.shift());return}
+ if(!reviewQueue && guidedStage+1<academyModule.stages.length){openGuidedStage(guidedStage+1);return}
  academyCompleted[academyModule.id]=true;
  try{localStorage.setItem("xadrez-academia-30",JSON.stringify(academyCompleted))}catch{}
  refreshTrack();
- $("guidedFeedback").textContent="Aula concluída. "+academyModule.takeaway;
+ $("guidedFeedback").textContent=(reviewQueue?"Revisão concluída. ":"Aula concluída. ")+academyModule.takeaway;
+ $("guidedReview").hidden=missedStages.size===0;
+ $("guidedReview").textContent="Refazer desafios com erro ou dica ("+missedStages.size+")";
  $("guidedNext").disabled=true;
 };
+$("guidedReview").onclick=()=>{
+ reviewQueue=[...missedStages].sort((a,b)=>a-b);
+ missedStages.clear();
+ if(reviewQueue.length)openGuidedStage(reviewQueue.shift());
+};
+$("openingClass").onclick=()=>setStudyView("lessons","italiana-planos");
 $("academyTrack").onchange=()=>{
  academyModule=academyModules.find(module=>module.id===$("academyTrack").value);
- if(guidedActive)openGuidedStage(0);
+ if(guidedActive)startGuidedLesson();
 };
 
 let coachController=null,coachPosition=null,coachAttempt=null;

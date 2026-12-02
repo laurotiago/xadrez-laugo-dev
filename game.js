@@ -40,10 +40,10 @@ let S,H,sel=-1,tg=[],last=null,flip=false,over=false,tok=0;
 const human=()=>{const m=$("mode").value;return m=="online"?!!window.onlineCanPlay?.(S.t):m=="2"||m==S.t};
 let localResult="";
 function reset(){localResult="";S=init();H=[];sel=-1;tg=[];last=null;tok++;flip=$("mode").value=="b";draw();maybeAI()}
-function draw(){syncSimulation();syncKnightLesson();const ms=legal(S),ck=inChk(S),kp=ck?S.b.indexOf(S.t+"K"):-1;over=!ms.length||!!(localResult&&!LS&&!AN&&$("mode").value!=="online");const who=S.t=="w"?"Brancas":"Pretas";
+function draw(){syncSimulation();syncPieceLesson();const ms=legal(S),ck=inChk(S),kp=ck?S.b.indexOf(S.t+"K"):-1;over=!ms.length||!!(localResult&&!LS&&!AN&&$("mode").value!=="online");const who=S.t=="w"?"Brancas":"Pretas";
 $("st").textContent=localResult&&!LS&&!AN&&$("mode").value!=="online"?localResult:over?(ck?"Xeque-mate! "+(S.t=="w"?"Pretas":"Brancas")+" vencem.":"Empate por afogamento."):(who+" jogam"+(ck?" — xeque!":""));
 const bd=$("bd");bd.innerHTML="";
-const learningKnight=inKnightLesson();
+const learningKnight=inPieceLesson();
 const view=simulation?.position??S,targets=simulation?.targets??[];
 const shownMove=simulation?simulation.move:last,selection=simulation?.source??sel,options=simulation?.moves??tg;
 for(let k=0;k<64;k++){const i=flip?63-k:k,r=i>>3,c=i&7,p=view.b[i],e=document.createElement(learningKnight?"button":"div");
@@ -54,9 +54,9 @@ if((!simulation||!simulation.move)&&options.some(m=>m.t==i)){e.classList.add("t"
 if(p){e.textContent=U[p[1]]+"\uFE0E";e.classList.add(p[0]=="w"?"pw":"pb")}
 if(k%8==0)e.insertAdjacentHTML("beforeend",'<span class="co r">'+(8-r)+"</span>");
 if(k>55)e.insertAdjacentHTML("beforeend",'<span class="co f">'+"abcdefgh"[c]+"</span>");
-if(learningKnight)decorateKnightSquare(e,i,p);
-e.onclick=event=>{click(i);if(learningKnight&&event?.detail===0&&inKnightLesson())$("bd").querySelector("[data-knight-square=\""+i+"\"]")?.focus()};bd.appendChild(e)}drawSimulationArrows(bd);if(learningKnight)drawKnightArrow(bd);window.onlineClockUI?.();syncLiveTraining();renderMatchDetails()}
-function click(i){if(inKnightLesson()){clickKnightSquare(i);return}if(simulation){selectSimulatedSquare(i);return}if(AN)return;if(LS)return lclick(i);if(over||!human())return;const p=S.b[i];
+if(learningKnight)decoratePieceSquare(e,i,p);
+e.onclick=event=>{click(i);if(learningKnight&&event?.detail===0&&inPieceLesson())$("bd").querySelector("[data-piece-square=\""+i+"\"]")?.focus()};bd.appendChild(e)}drawSimulationArrows(bd);if(learningKnight)drawPieceArrow(bd);window.onlineClockUI?.();syncLiveTraining();renderMatchDetails()}
+function click(i){if(inPieceLesson()){clickPieceSquare(i);return}if(simulation){selectSimulatedSquare(i);return}if(AN)return;if(LS)return lclick(i);if(over||!human())return;const p=S.b[i];
 if(sel>=0){const ms=tg.filter(m=>m.t==i);if(ms.length){ms[0].p?promo(ms):play(ms[0]);return}}
 if(p&&p[0]==S.t){sel=i;tg=legal(S).filter(m=>m.f==i)}else{sel=-1;tg=[]}draw()}
 function play(m){if($("mode").value==="online"){window.onlineMove?.(m);return}localPlay(m)}
@@ -194,16 +194,17 @@ function updateLessonCheck(){
  return show&&!checkPassed&&!completed[LS[0]];
 }
 function courseUI(){const x=LS;if(!x)return;const count=LL.filter(y=>completed[y[0]]).length;$('courseStats').textContent=count+' de '+LL.length+' lições concluídas';$('courseProgress').max=LL.length;$('courseProgress').value=count;$('lessonTitle').textContent=x[0];$('lessonIntro').textContent=x[2];const needsCheck=updateLessonCheck();$('finishLesson').disabled=needsCheck||LN<x[3].length;}
-function step(n,solvedMove=null){const x=LS;n=Math.max(0,Math.min(n,x[3].length));S=fen(x[1]||DF);last=null;let ps;for(let i=0;i<n;i++){ps=S;last=solvedMove??mv(S,x[3][i].split("|")[0]);S=ap(S,last)}LN=n;sel=-1;tg=[];const L0=x[3].length,up=n<L0?mv(S,x[3][n].split("|")[0]):null,u0=$("us").value;hint=null;draw();const cm=up?x[3][n].split("|")[1]:"";$("tx").textContent=TXB=!L0?"Explore os movimentos no tabuleiro.":(n?"✓ "+nt(ps,last)+" jogado.\n\n":"")+(up?"Próximo lance: "+nt(S,up)+" ("+(S.t=="w"?"brancas":"pretas")+")\n"+ex(S,up,true)+(cm?"\nIdeia: "+cm:""):"Fim da lição.");if(tacticsMode){
+function step(n,solvedMove=null){const x=LS;n=Math.max(0,Math.min(n,x[3].length));S=fen(x[1]||DF);last=null;let ps;for(let i=0;i<n;i++){ps=S;last=solvedMove??mv(S,x[3][i].split("|")[0]);S=ap(S,last)}LN=n;sel=-1;tg=[];const L0=x[3].length,up=n<L0?mv(S,x[3][n].split("|")[0]):null;hint=null;draw();const cm=up?x[3][n].split("|")[1]:"";$("tx").textContent=TXB=!L0?"Explore os movimentos no tabuleiro.":(n?"✓ "+nt(ps,last)+" jogado.\n\n":"")+(up?"Próximo lance: "+nt(S,up)+" ("+(S.t=="w"?"brancas":"pretas")+")\n"+ex(S,up,true)+(cm?"\nIdeia: "+cm:""):"Fim da lição.");if(tacticsMode){
   TXB=up?"Encontre a solução no tabuleiro.":"✓ "+nt(ps,last)+". "+ex(ps,last);
   $("tx").textContent=TXB;
 }
 $("dt").textContent=tacticsMode?"":DET[x[0]]||"";$("pg").textContent=n+"/"+x[3].length;$("pv").disabled=!n;$("nx").disabled=n>=x[3].length;
-const L=x[3].length,us=$("us").value,wait=n<L&&us!="x"&&S.t!=us;
-$("st").textContent=!L?"Toque numa peça e mova: eu explico cada lance.":n>=L?"Lição concluída! Toque em Reiniciar para repetir.":wait?"Vez do adversário…":"Sua vez ("+(S.t=="w"?"brancas":"pretas")+"): faça o lance da lição ou toque em Dica.";
-courseUI();$("lessonFeedback").textContent=n===L&&L?"Muito bem! Conclua a lição para registrar seu progresso.":"";if(wait)setTimeout(()=>{if(studyView!=="theory"&&studyView!=="knight"&&!guidedActive&&!openingActive&&LS===x&&LN===n)step(n+1)},900)}
-let savedGame=null;function lrn(on){cancelSimulation();if(on){savedGame={S,H,last,flip};window.onlineLeave?.();$("onlinePanel").hidden=true;$("extras").hidden=true;}else{$("workspace").classList.remove("study-reading");guidedActive=false;openingActive=false;stopCoach();showGuidedPanel(false);setTacticsMode(false);checkLesson=null;$("extras").hidden=false;}if(!on)knightLesson=null;$("ln").style.display=on?"block":"none";$("ct").style.display=on?"none":"flex";if(on){tok++;flip=false;LS=LL[legacyLessonIndex];setStudyView("theory")}else{LS=null;tok++;if(savedGame){({S,H,last,flip}=savedGame);savedGame=null;sel=-1;tg=[];hint=null;draw();maybeAI()}else reset()}}
-$("ls").onchange=()=>{if(studyView==="lessons"&&!guidedActive&&!openingActive)legacyLessonIndex=Number($("ls").value);LS=LL[$("ls").value];step(0)};$("pv").onclick=()=>step(Math.max(0,LN-($("us").value=="x"?1:2)));$("nx").onclick=()=>step(LN+1);$("ab").onclick=()=>{if($("mode").value!=="online")lrn(1)};
+const L=x[3].length;
+$("st").textContent=!L?"Toque numa peça e mova: eu explico cada lance.":n>=L?"Lição concluída! Toque em Reiniciar para repetir.":"Sua vez ("+(S.t=="w"?"brancas":"pretas")+"): faça o lance da lição ou toque em Dica.";
+if(studyView==="demos")$("demoNote").textContent=TXB;
+courseUI();$("lessonFeedback").textContent=n===L&&L?"Muito bem! Conclua a lição para registrar seu progresso.":""}
+let savedGame=null;function lrn(on){cancelSimulation();if(on){savedGame={S,H,last,flip};window.onlineLeave?.();$("onlinePanel").hidden=true;$("extras").hidden=true;}else{$("workspace").classList.remove("study-reading");guidedActive=false;openingActive=false;stopCoach();showGuidedPanel(false);setTacticsMode(false);checkLesson=null;$("extras").hidden=false;}if(!on)pieceLesson=null;$("ln").style.display=on?"block":"none";$("ct").style.display=on?"none":"flex";if(on){tok++;flip=false;LS=LL[legacyLessonIndex];setStudyView("theory")}else{LS=null;tok++;if(savedGame){({S,H,last,flip}=savedGame);savedGame=null;sel=-1;tg=[];hint=null;draw();maybeAI()}else reset()}}
+$("ls").onchange=()=>{if(studyView==="lessons"&&!guidedActive&&!openingActive)legacyLessonIndex=Number($("ls").value);LS=LL[$("ls").value];step(0)};$("pv").onclick=()=>step(Math.max(0,LN-1));$("nx").onclick=()=>step(LN+1);$("ab").onclick=()=>{if($("mode").value!=="online")lrn(1)};
 function qs(s,a,B,q){const v=ev(s);if(v>=B)return B;if(v>a)a=v;if(!q)return a;for(const m of gen(s)){if(!s.b[m.t]&&!m.e)continue;const n=ap(s,m);if(att(n.b,n.b.indexOf(s.t+"K"),n.t))continue;const x=-qs(n,-B,-a,q-1);if(x>=B)return B;if(x>a)a=x}return a}
 const DET={
 "Tabuleiro e valor das peças":"A casa inferior direita de cada jogador é sempre clara. Colunas vão de a a h e fileiras de 1 a 8, então cada casa tem nome (e4). Os valores são só um guia: um ataque ao rei ou um peão passado pode valer mais que material. Antes de cada lance, pergunte: o que meu oponente ameaça?",
@@ -373,8 +374,8 @@ if(a.length)t+="Agora ataca: "+a.join(", ")+". ";
 if(!q&&p!="K"&&att(n.b,m.t,n.t))t+=att(n.b,m.t,s.t)?"A casa é atacada, mas a peça está protegida. ":"Atenção: a peça pode ser capturada e está sem proteção. ";return t.trim()}
 function lclick(i){if(studyView==="theory")return;if(openingActive)return openingClick(i);
 if(guidedActive)return guidedClick(i);
-const x=LS,n=LN,L=x[3].length,us=$("us").value,q=S.b[i],ex0=n<L?mv(S,x[3][n].split("|")[0]):null;
-if(ex0&&us!="x"&&S.t!=us)return;
+const x=LS,n=LN,L=x[3].length,q=S.b[i],ex0=n<L?mv(S,x[3][n].split("|")[0]):null;
+
 const ms=sel>=0?tg.filter(m=>m.t==i):[];
 if(ms.length){const m=ex0&&ms.find(y=>y.p==ex0.p)||ms[0];
 if(ex0&&tacticsMode){
@@ -395,15 +396,18 @@ $("hn").onclick=()=>{if(!LS||LN>=LS[3].length)return;hint=mv(S,LS[3][LN].split("
 
 function setTacticsMode(enabled){
  tacticsMode=enabled;
- $("us").hidden=$("nx").hidden=enabled;
- if(enabled)$("us").value="x";
+ $("nx").hidden=enabled;
  for(const group of $("ls").children){
   group.hidden=enabled&&group.label!==tacticsGroup;
   group.disabled=group.hidden;
  }
 }
 $("courseBack").onclick=()=>lrn(0);
-$('finishLesson').onclick=()=>{if(!LS||$('finishLesson').disabled)return;completed[LS[0]]=true;try{localStorage.setItem('xadrez-course-v21',JSON.stringify(completed))}catch{};const lessons=tacticsMode?D.find(([group])=>group===tacticsGroup)[1]:LL;const next=lessons[lessons.indexOf(LS)+1];if(next){$('ls').value=LL.indexOf(next);$('ls').onchange()}else courseUI()};
+$('finishLesson').onclick=()=>{if(!LS||$('finishLesson').disabled)return;completed[LS[0]]=true;try{localStorage.setItem('xadrez-course-v21',JSON.stringify(completed))}catch{};if(studyView==="demos"){
+ const next=demoIndices[demoIndices.indexOf(LL.indexOf(LS))+1];
+ if(next!==undefined)selectDemonstration(String(next));else courseUI();
+ return;
+}const lessons=tacticsMode?D.find(([group])=>group===tacticsGroup)[1]:LL;const next=lessons[lessons.indexOf(LS)+1];if(next){$('ls').value=LL.indexOf(next);$('ls').onchange()}else courseUI()};
 const backRankStages=[
  {
   title:"1 de 3 · Encontre o mate",
@@ -1219,11 +1223,12 @@ let guidedActive=false,guidedStage=0,guidedHintIndex=0,guidedSolved=false;
 
 function showGuidedPanel(enabled){
  $("guidedLesson").hidden=!enabled;
- $("standardLessons").hidden=enabled||openingActive;
+ $("standardLessons").hidden=enabled||openingActive||inPieceLesson();
+ $("ls").hidden=studyView==="demos";
  $("academyTopic").hidden=!enabled;
  $("openingLesson").hidden=!openingActive;
  $("guidedToggle").setAttribute("aria-pressed",String(enabled));
- $("demosToggle").setAttribute("aria-pressed",String(!enabled&&!openingActive));
+ $("demosToggle").setAttribute("aria-pressed",String(studyView==="demos"));
  $("openingToggle").setAttribute("aria-pressed",String(openingActive));
 }
 function openGuidedStage(index){
@@ -1290,6 +1295,7 @@ function guidedClick(square){
  draw();
 }
 $("guidedToggle").onclick=()=>{
+ if(studyView==="demos"){setStudyView("lessons");return}
  if(guidedActive)return;
  setTacticsMode(false);
  openingActive=false;
@@ -1958,6 +1964,7 @@ function openingClick(square){
  draw();
 }
 $("openingToggle").onclick=()=>{
+ if(studyView==="demos"){studyView="lessons";pieceLesson=null;$("ls").hidden=false}
  if(openingActive)return;
  stopCoach();
  setTacticsMode(false);
@@ -1979,25 +1986,25 @@ function setStudyView(view,moduleId){
  stopCoach();
  guidedActive=false;openingActive=false;
  studyView=view;
- const reading=view==="theory",practice=view==="practice",knight=view==="knight";
+ const reading=view==="theory",practice=view==="practice",demos=view==="demos";
  $("workspace").classList.toggle("study-reading",reading);
  $("studyTheory").hidden=!reading;
- $("studyActivities").hidden=reading||knight;
- $("lessonNav").hidden=view!=="lessons";
+ $("studyActivities").hidden=reading;
+ $("lessonNav").hidden=view!=="lessons"&&!demos;
  $("courseStats").hidden=$("courseProgress").hidden=practice;
  $("activityTitle").textContent=practice?"Resolva no tabuleiro":"Demonstrações passo a passo";
  $("activityHelp").textContent=practice
   ?"Escolha um desafio e tente resolver no tabuleiro. A resposta fica oculta até você pedir uma dica."
   :"Escolha uma posição para acompanhar os lances comentados.";
  for(const [id,section] of [["studyTheoryTab","theory"],["studyLessonsTab","lessons"],["studyPracticeTab","practice"]]){
-  $(id).setAttribute("aria-pressed",String(section===view));
+  $(id).setAttribute("aria-pressed",String(section===view||(demos&&section==="lessons")));
  }
  if(previous==="practice")tacticLessonIndex=Number($("ls").value);
- if(!knight)knightLesson=null;
+ pieceLesson=null;
  setTacticsMode(practice);
  showGuidedPanel(false);
  if(reading)return;
- if(knight){startKnightStep(0);return}
+ if(demos){selectDemonstration($("demoChoice").value||"N");return}
  if(practice){
   flip=false;
   const first=LL.indexOf(D.find(([group])=>group===tacticsGroup)[1][0]);
@@ -2012,17 +2019,34 @@ function setStudyView(view,moduleId){
  $("guidedToggle").onclick();
 }
 $("studyTheoryTab").onclick=()=>{if(studyView!=="theory")setStudyView("theory")};
-$("studyLessonsTab").onclick=()=>{if(studyView!=="lessons")setStudyView("lessons")};
+$("studyLessonsTab").onclick=()=>{if(studyView!=="lessons"&&studyView!=="demos")setStudyView("lessons")};
 $("studyPracticeTab").onclick=()=>{if(studyView!=="practice")setStudyView("practice")};
 $("demosToggle").onclick=()=>{
- if(!guidedActive&&!openingActive)return;
- stopCoach();
- guidedActive=false;openingActive=false;
- flip=false;
- $("ls").value=legacyLessonIndex;
- $("ls").onchange();
- showGuidedPanel(false);
+ if(studyView!=="demos")setStudyView("demos");
+ $("demoMenuButton").focus();
 };
+function selectDemonstration(value){
+ $("demoChoice").value=value;
+ const piece=pieceDemonstrations[value];
+ pieceLesson=null;
+ flip=false;
+ if(piece){
+  selectedPiece=value;
+  startPieceStep(0);
+ }else{
+  $("ls").value=value;
+  legacyLessonIndex=Number(value);
+  LS=LL[legacyLessonIndex];
+  $("pieceRule").textContent=LS[2];
+  step(0);
+ }
+ showGuidedPanel(false);
+}
+$("demoChoice").onchange=()=>{selectDemonstration($("demoChoice").value);$("demoDrawer").close()};
+$("demoMenuButton").onclick=()=>$("demoDrawer").showModal();
+$("demoDrawerClose").onclick=()=>$("demoDrawer").close();
+$("demoPrevious").onclick=()=>step(LN-1);
+$("demoNext").onclick=()=>step(LN+1);
 $("chapterSelect").onchange=()=>{
  for(const [i,chapter] of document.querySelectorAll(".study-chapter").entries()){
   chapter.hidden=i!==Number($("chapterSelect").value);
@@ -2032,7 +2056,7 @@ for(const chapter of document.querySelectorAll(".study-chapter")){
  chapter.querySelector(".chapter-practice").onclick=()=>setStudyView("lessons",chapter.dataset.module);
 }
 refreshTrack();
-let TXB="";$("rs").onclick=()=>step(0);$("us").onchange=()=>step(0);
+let TXB="";$("rs").onclick=()=>step(0);
 let liveReviewRun=null,opponentRun=null,liveBoardScore=null,reviewBoardScore=null;
 const liveSamples=new Map();
 let detailsHistory=null,detailsLength=-1,detailsLast=null;
@@ -2214,7 +2238,7 @@ let simulation=null;
 
 function canSimulate(){
  const mode=$("mode").value;
- if(AN||mode==="online"||inKnightLesson())return false;
+ if(AN||mode==="online"||inPieceLesson())return false;
  return LS?studyView!=="theory":!localResult&&mode===S.t&&legal(S).length>0;
 }
 function cancelSimulation(){
@@ -2309,82 +2333,216 @@ $("simulateMove").onclick=()=>{
  if(canSimulate())startSimulation();
 };
 $("simulationReset").onclick=startSimulation;
-const knightSteps=[
- {
-  position:"6k1/8/8/8/3N4/8/8/6K1 w",
-  origin:35,
-  prompt:"Toque em uma casa destacada para ver a seta em L. O cavalo anda duas casas numa direção e uma para o lado. Ele pode saltar por cima de outras peças."
+const pieceDemonstrations={
+ "N": {
+  "name": "Cavalo",
+  "rule": "Duas casas numa direção e uma para o lado. O cavalo salta por cima de peças, mas não pode pousar numa peça sua.",
+  "steps": [
+   [
+    "6k1/8/8/8/3N4/8/8/6K1 w",
+    "d4"
+   ],
+   [
+    "6k1/8/4p3/1P3r2/3N4/8/2P5/6K1 w",
+    "d4"
+   ],
+   [
+    "4k3/8/6p1/3p4/8/7b/4r3/K5N1 w",
+    "g1",
+    true
+   ],
+   [
+    "6k1/6p1/b7/8/3P4/1P6/4P3/N5K1 w",
+    "a1"
+   ],
+   [
+    "k7/3b1p2/6r1/4N3/6P1/8/2P5/K7 w",
+    "e5",
+    true
+   ],
+   [
+    "6k1/8/2b2r2/7p/8/8/3P4/1N4K1 w",
+    "b1",
+    true
+   ],
+   [
+    "3r3k/8/6p1/5b2/3P3N/8/6P1/KR6 w",
+    "h4"
+   ]
+  ]
  },
- {
-  position:"6k1/8/4p3/1P3r2/3N4/8/2P5/6K1 w",
-  origin:35,
-  prompt:"1 de 2 · Toque em todas as casas para onde o cavalo pode ir. Inclua casas vazias e capturas. Toque novamente para desmarcar."
+ "R": {
+  "name": "Torre",
+  "rule": "A torre percorre colunas e fileiras. Ela para na primeira peça que encontra em cada direção e só pode capturá-la se for adversária.",
+  "steps": [
+   [
+    "6k1/8/8/8/3R4/8/8/6K1 w",
+    "d4"
+   ],
+   [
+    "6k1/3p4/8/8/1P1R2r1/8/3P4/7K w",
+    "d4"
+   ],
+   [
+    "6k1/8/8/p7/8/R2p4/PR6/6K1 w",
+    "a3",
+    true
+   ]
+  ]
  },
- {
-  position:"4k3/8/8/8/8/7b/4r3/K5N1 w",
-  origin:62,
-  prompt:"2 de 2 · Agora marque apenas as peças que o cavalo pode capturar. Ignore as casas vazias."
+ "B": {
+  "name": "Bispo",
+  "rule": "O bispo segue as diagonais e permanece em casas da mesma cor. Uma peça no caminho interrompe a diagonal.",
+  "steps": [
+   [
+    "6k1/8/8/8/3B4/8/8/6K1 w",
+    "d4"
+   ],
+   [
+    "6k1/6p1/8/2P5/3B4/8/1r3P2/6K1 w",
+    "d4"
+   ],
+   [
+    "6k1/8/8/3p4/8/5B2/6P1/3b2K1 w",
+    "f3",
+    true
+   ]
+  ]
+ },
+ "Q": {
+  "name": "Dama",
+  "rule": "A dama combina torre e bispo: anda em linhas retas ou diagonais e não pula peças.",
+  "steps": [
+   [
+    "6k1/8/8/8/3Q4/8/8/6K1 w",
+    "d4"
+   ],
+   [
+    "6k1/8/1p1r1p2/8/1P1Q1p2/8/1P1P2b1/6K1 w",
+    "d4"
+   ],
+   [
+    "6k1/5p2/8/3P1Q1r/8/3p1P2/8/6K1 w",
+    "f5",
+    true
+   ]
+  ]
+ },
+ "K": {
+  "name": "Rei",
+  "rule": "O rei anda uma casa em qualquer direção. Ele só pode pousar numa casa que não está atacada.",
+  "steps": [
+   [
+    "6k1/8/8/8/3K4/8/8/8 w",
+    "d4"
+   ],
+   [
+    "6k1/4r3/8/2PP4/3K4/2p5/8/8 w",
+    "d4"
+   ],
+   [
+    "6k1/8/8/2p1p3/3K4/2P5/8/8 w",
+    "d4",
+    true
+   ]
+  ]
+ },
+ "P": {
+  "name": "Peão",
+  "rule": "O peão avança em linha reta e captura na diagonal. Da casa inicial, pode avançar duas casas se o caminho estiver livre.",
+  "steps": [
+   [
+    "6k1/8/8/8/8/3p1p2/4P3/6K1 w",
+    "e2"
+   ],
+   [
+    "6k1/8/8/8/4p3/3p1P2/4P3/6K1 w",
+    "e2"
+   ],
+   [
+    "6k1/8/3p1b2/4P3/8/8/2p5/6K1 w",
+    "e5",
+    true
+   ]
+  ]
  }
-];
-let knightLesson=null;
+};
+let selectedPiece="N";
+let pieceLesson=null;
 
-function inKnightLesson(){
- return !!LS&&studyView==="knight"&&!!knightLesson;
+function inPieceLesson(){
+ return !!LS&&studyView==="demos"&&!!pieceLesson;
 }
-function startKnightStep(index){
- const stage=knightSteps[index];
- S=fen(stage.position);
+function startPieceStep(index){
+ const demonstration=pieceDemonstrations[selectedPiece];
+ const [position,square,capturesOnly]=demonstration.steps[index];
+ const origin=(8-Number(square[1]))*8+"abcdefgh".indexOf(square[0]);
+ S=fen(position);
  flip=false;last=null;sel=-1;tg=[];hint=null;
- const moves=legal(S).filter(move=>move.f===stage.origin);
- const answers=new Set(moves.filter(move=>index!==2||S.b[move.t]).map(move=>move.t));
- knightLesson={
-  index,origin:stage.origin,answers,marks:new Set(),mistakes:new Set(),
+ const moves=legal(S).filter(move=>move.f===origin);
+ const answers=new Set(moves.filter(move=>!capturesOnly||S.b[move.t]).map(move=>move.t));
+ pieceLesson={
+  index,origin,answers,capturesOnly,marks:new Set(),mistakes:new Set(),
   target:index===0?moves[0].t:null,passed:false
  };
- $("knightPrompt").textContent=stage.prompt;
- $("knightFeedback").textContent=index===0?"A seta mostra o formato do salto. A peça vai direto à casa de destino.":"";
+ const article=demonstration.name==="Torre"||demonstration.name==="Dama"?"a":"o";
+ $("pieceTitle").textContent="Como "+article+" "+demonstration.name.toLowerCase()+" se move";
+ $("piecePrompt").textContent=index===0?"Toque numa casa destacada para ver o movimento.":index+" de "+(demonstration.steps.length-1)+" · "+(capturesOnly?"Marque só as capturas.":"Marque todos os destinos válidos, incluindo capturas.");
+ $("pieceRule").textContent=demonstration.rule;
+ $("demoNote").textContent="";
+ $("pieceFeedback").textContent="";
  draw();
 }
-function openKnightLesson(){
+function openPieceLesson(){
  if(AN||$("mode").value==="online")return;
  if(!LS)lrn(1);
- setStudyView("knight");
- $("knightTitle").focus();
+ $("demoChoice").value="N";
+ setStudyView("demos");
+ $("pieceTitle").focus();
 }
-function syncKnightLesson(){
- const active=inKnightLesson();
- $("knightQuick").hidden=!!LS||!!AN||$("mode").value==="online";
- $("knightDemoShortcut").hidden=!LS||LS[0]!=="Cavalo";
- $("knightPanel").hidden=!active;
+function syncPieceLesson(){
+ const active=inPieceLesson();
+ $("pieceQuick").hidden=!!LS||!!AN||$("mode").value==="online";
+ const demos=!!LS&&studyView==="demos"&&!AN;
+ $("demoMenuButton").hidden=!demos;
+ $("demoDock").hidden=!demos||active||!LS[3].length;
+ if(demos&&!active){
+  $("demoPrevious").disabled=LN===0;
+  $("demoNext").disabled=LN===LS[3].length;
+ }
+ $("piecePanel").hidden=!active;
+ $("pieceControls").hidden=!active;
  $("st").hidden=active;
  if(!active)return;
- const {index,passed,marks}=knightLesson;
+ const {index,passed,marks,capturesOnly}=pieceLesson;
  const testing=index>0;
- $("knightCheck").hidden=!testing||passed;
- $("knightCheck").disabled=!marks.size;
- $("knightReset").hidden=!testing||passed;
- $("knightReset").disabled=!marks.size;
- $("knightNext").hidden=testing&&!passed;
- $("knightNext").textContent=index===0?"Começar teste":index===1?"Próximo desafio":"Repetir lição";
+ $("pieceCheck").hidden=!testing||passed;
+ $("pieceCheck").disabled=!marks.size;
+ $("pieceReset").hidden=!testing||passed;
+ $("pieceReset").disabled=!marks.size;
+ $("pieceNext").hidden=testing&&!passed;
+ $("pieceNext").textContent=index===0?"Começar testes":index<pieceDemonstrations[selectedPiece].steps.length-1?"Próximo desafio":"Repetir lição";
+ $("pieceNone").hidden=!capturesOnly||passed;
+ $("pieceNone").disabled=!!marks.size;
 }
-function decorateKnightSquare(square,index,piece){
- const {origin,target,answers,marks,mistakes,index:step}=knightLesson;
+function decoratePieceSquare(square,index,piece){
+ const {origin,target,answers,marks,mistakes,index:step}=pieceLesson;
  square.type="button";
- square.dataset.knightSquare=index;
+ square.dataset.pieceSquare=index;
  square.setAttribute("aria-label",SQ(index)+(piece?" · "+PW[piece[1]]+" "+(piece[0]==="w"?"das brancas":"das pretas"):""));
  if(step>0)square.setAttribute("aria-pressed",String(marks.has(index)));
- if(index===origin)square.classList.add("knight-origin");
- if(step===0&&answers.has(index))square.classList.add("knight-option");
- if(index===target)square.classList.add("knight-destination");
- if(marks.has(index))square.classList.add("knight-mark");
- if(mistakes.has(index))square.classList.add("knight-mistake");
+ if(index===origin)square.classList.add("piece-origin");
+ if(step===0&&answers.has(index))square.classList.add("piece-option");
+ if(index===target)square.classList.add("piece-destination");
+ if(marks.has(index))square.classList.add("piece-mark");
+ if(mistakes.has(index))square.classList.add("piece-mistake");
 }
-function clickKnightSquare(index){
- const lesson=knightLesson;
+function clickPieceSquare(index){
+ const lesson=pieceLesson;
  if(lesson.index===0){
   if(lesson.answers.has(index)){
    lesson.target=index;
-   $("knightFeedback").textContent=SQ(lesson.origin)+" → "+SQ(index)+". Duas casas em uma direção, uma para o lado.";
+   $("pieceFeedback").textContent=SQ(lesson.origin)+" → "+SQ(index)+". "+pieceDemonstrations[selectedPiece].rule;
    draw();
   }
   return;
@@ -2393,11 +2551,11 @@ function clickKnightSquare(index){
  if(lesson.marks.has(index))lesson.marks.delete(index);
  else lesson.marks.add(index);
  lesson.mistakes.clear();
- $("knightFeedback").textContent=lesson.marks.size===1?"1 casa marcada.":lesson.marks.size+" casas marcadas.";
+ $("pieceFeedback").textContent=lesson.marks.size===1?"1 casa marcada.":lesson.marks.size+" casas marcadas.";
  draw();
 }
-function drawKnightArrow(board){
- const {origin,target}=knightLesson;
+function drawPieceArrow(board){
+ const {origin,target}=pieceLesson;
  if(target===null)return;
  const canvas=document.createElement("canvas");
  canvas.width=canvas.height=800;
@@ -2408,7 +2566,7 @@ function drawKnightArrow(board){
  const x=(origin%8)*100+50,y=(origin>>3)*100+50;
  const tx=(target%8)*100+50,ty=(target>>3)*100+50;
  const across=Math.abs(tx-x)>Math.abs(ty-y);
- const elbowX=across?tx:x,elbowY=across?y:ty;
+ const elbowX=selectedPiece==="N"?(across?tx:x):x,elbowY=selectedPiece==="N"?(across?y:ty):y;
  const angle=Math.atan2(ty-elbowY,tx-elbowX);
  ctx.strokeStyle="#9b470b";ctx.fillStyle="#9b470b";
  ctx.lineWidth=13;ctx.lineCap=ctx.lineJoin="round";
@@ -2419,32 +2577,46 @@ function drawKnightArrow(board){
  ctx.lineTo(tx-29*Math.cos(angle+.6),ty-29*Math.sin(angle+.6));ctx.closePath();ctx.fill();
  board.appendChild(canvas);
 }
-$("knightQuick").onclick=openKnightLesson;
-$("knightDemoShortcut").onclick=openKnightLesson;
-document.querySelector(".knightStudyShortcut").onclick=openKnightLesson;
-$("knightClose").onclick=()=>lrn(0);
-$("knightNext").onclick=()=>{
- const {index}=knightLesson;
- startKnightStep(index===2?0:index+1);
+const demoIndices=LL.map((lesson,index)=>({lesson,index})).filter(({lesson})=>
+ !Object.values(pieceDemonstrations).some(piece=>piece.name===lesson[0])&&
+ !D.find(([group])=>group===tacticsGroup)[1].includes(lesson)
+).map(({index})=>index);
+const legacyDemos=document.createElement("optgroup");
+legacyDemos.label="Outras demonstrações";
+for(const index of demoIndices){
+ const option=document.createElement("option");
+ option.value=String(index);
+ option.textContent=LL[index][0];
+ legacyDemos.appendChild(option);
+}
+$("demoChoice").appendChild(legacyDemos);
+$("pieceQuick").onclick=openPieceLesson;
+document.querySelector(".knightStudyShortcut").onclick=openPieceLesson;
+$("pieceClose").onclick=()=>{$("demoDrawer").close();lrn(0)};
+$("pieceNext").onclick=()=>{
+ const {index}=pieceLesson;
+ startPieceStep(index>=pieceDemonstrations[selectedPiece].steps.length-1?0:index+1);
 };
-$("knightReset").onclick=()=>{
- knightLesson.marks.clear();
- knightLesson.mistakes.clear();
- $("knightFeedback").textContent="";
+$("pieceReset").onclick=()=>{
+ pieceLesson.marks.clear();
+ pieceLesson.mistakes.clear();
+ $("pieceFeedback").textContent="";
  draw();
 };
-$("knightCheck").onclick=()=>{
- const lesson=knightLesson;
+$("pieceCheck").onclick=()=>checkPieceAnswers(false);
+$("pieceNone").onclick=()=>checkPieceAnswers(true);
+function checkPieceAnswers(noCaptures){
+ const lesson=pieceLesson;
  lesson.mistakes=new Set([...lesson.marks].filter(index=>!lesson.answers.has(index)));
  const missing=[...lesson.answers].filter(index=>!lesson.marks.has(index)).length;
  lesson.passed=!missing&&!lesson.mistakes.size;
- const suffix=lesson.index===1?"O cavalo pode pular peças, mas não pode pousar numa casa ocupada por uma peça sua.":"Você encontrou todas as capturas do cavalo.";
+ const suffix=lesson.capturesOnly?(noCaptures?"Nenhuma peça está ao alcance nesta posição.":"Você encontrou todas as capturas."):"Você encontrou todos os destinos válidos.";
  const errors=lesson.mistakes.size;
- $("knightFeedback").textContent=lesson.passed?"Acertou todas! "+suffix:
+ $("pieceFeedback").textContent=lesson.passed?"Acertou todas! "+suffix:
   (missing?(missing===1?"Falta 1 casa. ":"Faltam "+missing+" casas. "):"")+
   (errors?(errors===1?"Desmarque a casa em vermelho. ":"Desmarque as "+errors+" casas em vermelho. "):"")+
-  (lesson.index===1?"Confira os saltos em L e quais destinos têm peças suas.":"Neste desafio, marque apenas as peças adversárias que o cavalo consegue alcançar.");
+  (noCaptures?"Há pelo menos uma captura nesta posição.":pieceDemonstrations[selectedPiece].rule);
  draw();
-};
+}
 reset();
 if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))

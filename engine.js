@@ -53,6 +53,8 @@
     let worker = null;
     let job = null;
     let phase = 'idle';
+    let retryAfter = 0;
+    window.addEventListener('online', () => { retryAfter = 0; });
 
     window.engineEnabled = true;
 
@@ -251,6 +253,7 @@
             return;
         }
 
+        retryAfter = Date.now() + 30000;
         console.warn('[Stockfish]', reason);
 
         status(
@@ -278,13 +281,18 @@
         }
 
         phase = 'search';
+        clearTimeout(job.timer);
+        const active = job;
+        job.timer = setTimeout(() => {
+            if (job === active) fail('Tempo de busca excedido');
+        }, 2200);
 
         worker.postMessage(
             'position fen ' + job.fen
         );
 
         worker.postMessage(
-            'go depth ' + job.level.depth
+            'go depth ' + job.level.depth + ' movetime 1200'
         );
     }
 
@@ -394,7 +402,15 @@
 
         job = current;
 
-        // Limite de segurança: 12 segundos
+        if (!worker && Date.now() < retryAfter) {
+            clearJob();
+            status('Motor local em uso. Nova tentativa automática em breve.');
+            const move = best();
+            if (move) play(move);
+            return;
+        }
+
+        // O cálculo recebe um limite próprio depois do readyok.
 
         current.timer = setTimeout(() => {
             if (job === current) {
@@ -402,7 +418,7 @@
                     'Tempo limite de cálculo excedido'
                 );
             }
-        }, 12000);
+        }, navigator.onLine === false ? 900 : 3000);
 
         status('Stockfish 19 Lite: calculando…');
 
@@ -451,6 +467,7 @@
 
         window.engineEnabled =
             !window.engineEnabled;
+        retryAfter = 0;
 
         $('engineToggle').textContent =
             'Motor: ' +

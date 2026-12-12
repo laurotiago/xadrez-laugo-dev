@@ -29,11 +29,36 @@ const inChk=s=>att(s.b,s.b.indexOf(s.t+"K"),s.t=="w"?"b":"w");
 function legal(s){return gen(s).filter(m=>{const n=ap(s,m);return!att(n.b,n.b.indexOf(s.t+"K"),n.t)})}
 function ev(s){let x=0;for(let i=0;i<64;i++){const p=s.b[i];if(!p)continue;const r=i>>3,c=i&7,cen=7-Math.abs(c-3.5)-Math.abs(r-3.5);let v=V[p[1]];
 if(p[1]=="N"||p[1]=="B")v+=cen*6;if(p[1]=="P")v+=cen*3+(p[0]=="w"?6-r:r-1)*6;x+=p[0]=="w"?v:-v}return s.t=="w"?x:-x}
-function nm(s,d,a,B){const ms=legal(s);if(!ms.length)return inChk(s)?-99999-d:0;if(!d)return qs(s,a,B,3);
+const searchExpired=Symbol("searchExpired");
+function nm(s,d,a,B,deadline){
+ if(deadline!==undefined&&performance.now()>=deadline)throw searchExpired;
+ const ms=legal(s);if(!ms.length)return inChk(s)?-99999-d:0;if(!d)return qs(s,a,B,3);
 ms.sort((x,y)=>(s.b[y.t]?1:0)-(s.b[x.t]?1:0));
-for(const m of ms){const v=-nm(ap(s,m),d-1,-B,-a);if(v>=B)return B;if(v>a)a=v}return a}
-function best(){const level=$("lvl").value;
- const L=level==="600"||level==="800"?1:level==="1000"||level==="1400"?2:3;let bm=null,bv=-1e9;for(const m of legal(S)){const v=-nm(ap(S,m),L-1,-1e6,1e6)+Math.random()*(L==1?150:8);if(v>bv){bv=v;bm=m}}return bm}
+for(const m of ms){const v=-nm(ap(s,m),d-1,-B,-a,deadline);if(v>=B)return B;if(v>a)a=v}return a}
+function best(){
+ const level=$("lvl").value;
+ const depth=["600","800"].includes(level)?1:["1000","1400"].includes(level)?2:3;
+ const moves=legal(S);
+ const deadline=performance.now()+180;
+ let choice=moves[0];
+ // Use a última profundidade concluída se o tempo acabar.
+ for(let d=1;d<=depth;d++){
+  let score=-Infinity;
+  let candidate=choice;
+  try{
+   for(const move of moves){
+    const noise=Math.random()*(depth===1?150:8);
+    const value=-nm(ap(S,move),d-1,-1e6,1e6,deadline)+noise;
+    if(value>score){score=value;candidate=move}
+   }
+  }catch(error){
+   if(error!==searchExpired)throw error;
+   break;
+  }
+  choice=candidate;
+ }
+ return choice;
+}
 
 const $=id=>document.getElementById(id);
 let S,H,sel=-1,tg=[],last=null,flip=false,over=false,tok=0;
@@ -2722,4 +2747,13 @@ function checkPieceAnswers(noCaptures){
  draw();
 }
 reset();
-if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))
+if("serviceWorker" in navigator){
+ const prepareEngine=()=>{
+  if(navigator.onLine!==false)navigator.serviceWorker.controller?.postMessage("prepare-engine");
+ };
+ navigator.serviceWorker.addEventListener("controllerchange",prepareEngine);
+ addEventListener("online",prepareEngine);
+ addEventListener("load",()=>{
+  navigator.serviceWorker.register("sw.js").then(prepareEngine).catch(()=>{});
+ });
+}
